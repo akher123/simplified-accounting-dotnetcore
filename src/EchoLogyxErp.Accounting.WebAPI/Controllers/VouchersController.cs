@@ -3,7 +3,6 @@ using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Vouchers;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Vouchers)]
 public class VouchersController : BaseApiController<VouchersController>
 {

@@ -1,6 +1,5 @@
 ﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Suppliers)]
 public class SuppliersController : BaseApiController<SuppliersController>
 {

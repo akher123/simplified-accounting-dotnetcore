@@ -2,7 +2,6 @@
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.SupplierBills)]
 public class SupplierBillsController : BaseApiController<SupplierBillsController>
 {

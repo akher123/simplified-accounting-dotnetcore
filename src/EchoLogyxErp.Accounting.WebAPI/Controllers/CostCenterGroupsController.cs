@@ -1,6 +1,5 @@
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.CostCenterGroups)]
 public class CostCenterGroupsController : BaseApiController<CostCenterGroupsController>
 {

@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Auth)]
 [AllowAnonymous]
 public class AuthController : ControllerBase

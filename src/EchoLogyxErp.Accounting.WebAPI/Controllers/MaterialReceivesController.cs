@@ -2,7 +2,6 @@
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.MaterialReceives)]
 public class MaterialReceivesController : BaseApiController<MaterialReceivesController>
 {

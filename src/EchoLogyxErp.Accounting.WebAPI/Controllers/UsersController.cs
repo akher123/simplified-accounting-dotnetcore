@@ -1,6 +1,5 @@
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Users)]
 public class UsersController : BaseApiController<UsersController>
 {

@@ -1,13 +1,7 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.Shared.Models;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
+﻿using EchoLogyxErp.Accounting.Shared.Models;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.ChartOfAccounts)]
 public class ChartOfAccountsController : BaseApiController<ChartOfAccountsController>
 {

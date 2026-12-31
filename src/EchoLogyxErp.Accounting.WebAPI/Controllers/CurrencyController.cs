@@ -1,6 +1,5 @@
 ﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Currencies)]
 public class CurrencyController : BaseApiController<CurrencyController>
 {

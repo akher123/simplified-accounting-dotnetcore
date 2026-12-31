@@ -1,7 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.Service.Services;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 

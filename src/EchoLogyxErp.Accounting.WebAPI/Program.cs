@@ -13,7 +13,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "EchoLogyxErp Accounting API",
+        Title = "EchoLogyxErp Simplified Accounting API",
         Version = "v1",
         Description = "Accounting and Finance Management API",
     });
