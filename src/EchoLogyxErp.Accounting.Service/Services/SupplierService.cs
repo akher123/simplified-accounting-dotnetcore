@@ -1,5 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -7,17 +9,17 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface ISupplierService
     {
-        IEnumerable<Supplier> GetSuppliers(bool includeInactive = false);
+        Task<IEnumerable<Supplier>> GetSuppliersAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        IEnumerable<Supplier> GetSuppliersForCompany(long companyId, bool includeInactive = false);
+        Task<IEnumerable<Supplier>> GetSuppliersForCompanyAsync(long companyId, bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        Supplier GetSupplierById(int supplierId);
+        Task<Supplier> GetSupplierByIdAsync(int supplierId, CancellationToken cancellationToken = default);
 
-        int CreateSupplier(Supplier supplier, long companyId);
+        Task<int> CreateSupplierAsync(Supplier supplier, long companyId, CancellationToken cancellationToken = default);
 
-        bool UpdateSupplier(Supplier supplier);
+        Task<bool> UpdateSupplierAsync(Supplier supplier, CancellationToken cancellationToken = default);
 
-        bool DeleteSupplier(int supplierId);
+        Task<bool> DeleteSupplierAsync(int supplierId, CancellationToken cancellationToken = default);
     }
 
     public class SupplierService : ISupplierService
@@ -29,32 +31,32 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _supplierRepository = supplierRepository;
         }
 
-        public IEnumerable<Supplier> GetSuppliers(bool includeInactive = false)
+        public async Task<IEnumerable<Supplier>> GetSuppliersAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _supplierRepository.GetSuppliers(includeInactive);
+            return await _supplierRepository.GetSuppliersAsync(includeInactive, cancellationToken);
         }
 
-        public IEnumerable<Supplier> GetSuppliersForCompany(long companyId, bool includeInactive = false)
+        public async Task<IEnumerable<Supplier>> GetSuppliersForCompanyAsync(long companyId, bool includeInactive = false, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(companyId));
             }
 
-            return _supplierRepository.GetSuppliersForCompany(companyId, includeInactive);
+            return await _supplierRepository.GetSuppliersForCompanyAsync(companyId, includeInactive, cancellationToken);
         }
 
-        public Supplier GetSupplierById(int supplierId)
+        public async Task<Supplier> GetSupplierByIdAsync(int supplierId, CancellationToken cancellationToken = default)
         {
             if (supplierId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(supplierId));
             }
 
-            return _supplierRepository.GetSupplierById(supplierId);
+            return await _supplierRepository.GetSupplierByIdAsync(supplierId, cancellationToken);
         }
 
-        public int CreateSupplier(Supplier supplier, long companyId)
+        public async Task<int> CreateSupplierAsync(Supplier supplier, long companyId, CancellationToken cancellationToken = default)
         {
             ValidateSupplierForSave(supplier, requireSupplierId: false);
 
@@ -63,23 +65,23 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentOutOfRangeException(nameof(companyId));
             }
 
-            return _supplierRepository.CreateSupplier(supplier, companyId);
+            return await _supplierRepository.CreateSupplierAsync(supplier, companyId, cancellationToken);
         }
 
-        public bool UpdateSupplier(Supplier supplier)
+        public async Task<bool> UpdateSupplierAsync(Supplier supplier, CancellationToken cancellationToken = default)
         {
             ValidateSupplierForSave(supplier, requireSupplierId: true);
-            return _supplierRepository.UpdateSupplier(supplier);
+            return await _supplierRepository.UpdateSupplierAsync(supplier, cancellationToken);
         }
 
-        public bool DeleteSupplier(int supplierId)
+        public async Task<bool> DeleteSupplierAsync(int supplierId, CancellationToken cancellationToken = default)
         {
             if (supplierId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(supplierId));
             }
 
-            return _supplierRepository.DeleteSupplier(supplierId);
+            return await _supplierRepository.DeleteSupplierAsync(supplierId, cancellationToken);
         }
 
         private static void ValidateSupplierForSave(Supplier supplier, bool requireSupplierId)

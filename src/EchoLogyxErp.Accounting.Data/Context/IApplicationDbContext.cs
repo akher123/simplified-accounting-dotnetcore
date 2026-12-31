@@ -1,5 +1,4 @@
-﻿using System;
-using System.Data;
+﻿using System.Data;
 
 namespace EchoLogyxErp.Accounting.Data.Context;
 
@@ -23,6 +22,11 @@ public interface IApplicationDbContext : IDisposable
     /// Gets the underlying connection, opening it on first access if needed.
     /// </summary>
     IDbConnection DbConnection { get; }
+
+    /// <summary>
+    /// Gets the underlying connection, opening it asynchronously on first access if needed.
+    /// </summary>
+    Task<IDbConnection> GetOpenConnectionAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Starts a database transaction on the scoped connection.

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -10,33 +12,33 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IVoucherRepository
     {
-        string GetNextPostNo(long companyId);
+        Task<string> GetNextPostNoAsync(long companyId, CancellationToken cancellationToken = default);
 
-        bool VoucherNoExists(long companyId, long voucherTypeId, string voucherNo, long? excludeVoucherId);
+        Task<bool> VoucherNoExistsAsync(long companyId, long voucherTypeId, string voucherNo, long? excludeVoucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherListItem> GetVouchers(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize);
+        Task<IEnumerable<VoucherListItem>> GetVouchersAsync(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
 
-        Voucher GetVoucherById(long voucherId);
+        Task<Voucher> GetVoucherByIdAsync(long voucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherLineListItem> GetVoucherLines(long voucherId);
+        Task<IEnumerable<VoucherLineListItem>> GetVoucherLinesAsync(long voucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherTempLineListItem> GetVoucherTempLines(long companyId, long userId);
+        Task<IEnumerable<VoucherTempLineListItem>> GetVoucherTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void ClearVoucherTempLines(long companyId, long userId);
+        Task ClearVoucherTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void LoadVoucherTempFromVoucher(long voucherId, long companyId, long userId, long voucherTypeId);
+        Task LoadVoucherTempFromVoucherAsync(long voucherId, long companyId, long userId, long voucherTypeId, CancellationToken cancellationToken = default);
 
-        long SaveVoucherTempLine(VoucherTempLine line);
+        Task<long> SaveVoucherTempLineAsync(VoucherTempLine line, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucherTempLine(long voucherTempLineId, long companyId, long userId);
+        Task<bool> DeleteVoucherTempLineAsync(long voucherTempLineId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        VoucherSaveResult SaveVoucher(Voucher voucher, long userId);
+        Task<VoucherSaveResult> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default);
 
-        VoucherDeleteResult DeleteVoucher(long voucherId, long companyId);
+        Task<VoucherDeleteResult> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default);
 
-        VoucherApprovalResult SetVoucherApproval(long voucherId, long companyId, long userId, bool approve, string rejectionReason);
+        Task<VoucherApprovalResult> SetVoucherApprovalAsync(long voucherId, long companyId, long userId, bool approve, string rejectionReason, CancellationToken cancellationToken = default);
 
-        IEnumerable<PendingBillListItem> GetPendingBillVouchers(long companyId, long accountId, DateTime? fromDate, DateTime? toDate);
+        Task<IEnumerable<PendingBillListItem>> GetPendingBillVouchersAsync(long companyId, long accountId, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
     }
 
     public sealed class VoucherSaveResult
@@ -71,72 +73,81 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public string GetNextPostNo(long companyId)
+        public async Task<string> GetNextPostNoAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QuerySingle<string>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QuerySingleAsync<string>(
                 VoucherStoredProcedures.GetNextVoucherPostNo,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool VoucherNoExists(long companyId, long voucherTypeId, string voucherNo, long? excludeVoucherId)
+        public async Task<bool> VoucherNoExistsAsync(long companyId, long voucherTypeId, string voucherNo, long? excludeVoucherId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QuerySingle<bool>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QuerySingleAsync<bool>(
                 VoucherStoredProcedures.VoucherNoExists,
                 new { CompanyId = companyId, VoucherTypeId = voucherTypeId, VoucherNo = voucherNo, ExcludeVoucherId = excludeVoucherId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<VoucherListItem> GetVouchers(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize)
+        public async Task<IEnumerable<VoucherListItem>> GetVouchersAsync(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherListItem>(
                 VoucherStoredProcedures.GetVouchers,
                 new { CompanyId = companyId, SearchPostNo = searchPostNo, SearchVoucherNo = searchVoucherNo, SearchDate = searchDate, VoucherStatus = voucherStatus, PageNumber = pageNumber, PageSize = pageSize },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Voucher GetVoucherById(long voucherId)
+        public async Task<Voucher> GetVoucherByIdAsync(long voucherId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<Voucher>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<Voucher>(
                 VoucherStoredProcedures.GetVoucherById,
                 new { VoucherId = voucherId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<VoucherLineListItem> GetVoucherLines(long voucherId)
+        public async Task<IEnumerable<VoucherLineListItem>> GetVoucherLinesAsync(long voucherId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherLineListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherLineListItem>(
                 VoucherStoredProcedures.GetVoucherLines,
                 new { VoucherId = voucherId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<VoucherTempLineListItem> GetVoucherTempLines(long companyId, long userId)
+        public async Task<IEnumerable<VoucherTempLineListItem>> GetVoucherTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherTempLineListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherTempLineListItem>(
                 VoucherStoredProcedures.GetVoucherTempLines,
                 new { CompanyId = companyId, UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public void ClearVoucherTempLines(long companyId, long userId)
+        public async Task ClearVoucherTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            _dbContext.DbConnection.Execute(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.ClearVoucherTempLines,
                 new { CompanyId = companyId, UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public void LoadVoucherTempFromVoucher(long voucherId, long companyId, long userId, long voucherTypeId)
+        public async Task LoadVoucherTempFromVoucherAsync(long voucherId, long companyId, long userId, long voucherTypeId, CancellationToken cancellationToken = default)
         {
-            _dbContext.DbConnection.Execute(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.LoadVoucherTempFromVoucher,
                 new { VoucherId = voucherId, CompanyId = companyId, UserId = userId, VoucherTypeId = voucherTypeId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long SaveVoucherTempLine(VoucherTempLine line)
+        public async Task<long> SaveVoucherTempLineAsync(VoucherTempLine line, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherTempLineId", line.VoucherTempLineId > 0 ? (long?)line.VoucherTempLineId : null);
             parameters.Add("@CompanyId", line.CompanyId);
@@ -155,7 +166,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@BillKey", line.BillKey);
             parameters.Add("@NewTempLineId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.SaveVoucherTempLine,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -163,15 +174,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@NewTempLineId");
         }
 
-        public bool DeleteVoucherTempLine(long voucherTempLineId, long companyId, long userId)
+        public async Task<bool> DeleteVoucherTempLineAsync(long voucherTempLineId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherTempLineId", voucherTempLineId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@UserId", userId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.DeleteVoucherTempLine,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -179,8 +191,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public VoucherSaveResult SaveVoucher(Voucher voucher, long userId)
+        public async Task<VoucherSaveResult> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherId", voucher.VoucherId > 0 ? (long?)voucher.VoucherId : null);
             parameters.Add("@CompanyId", voucher.CompanyId);
@@ -202,7 +215,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
             parameters.Add("@SavedVoucherId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.SaveVoucher,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -215,15 +228,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public VoucherDeleteResult DeleteVoucher(long voucherId, long companyId)
+        public async Task<VoucherDeleteResult> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherId", voucherId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.DeleteVoucher,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -235,8 +249,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public VoucherApprovalResult SetVoucherApproval(long voucherId, long companyId, long userId, bool approve, string rejectionReason)
+        public async Task<VoucherApprovalResult> SetVoucherApprovalAsync(long voucherId, long companyId, long userId, bool approve, string rejectionReason, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherId", voucherId);
             parameters.Add("@CompanyId", companyId);
@@ -246,7 +261,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherStoredProcedures.SetVoucherApproval,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -258,9 +273,10 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public IEnumerable<PendingBillListItem> GetPendingBillVouchers(long companyId, long accountId, DateTime? fromDate, DateTime? toDate)
+        public async Task<IEnumerable<PendingBillListItem>> GetPendingBillVouchersAsync(long companyId, long accountId, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<PendingBillListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<PendingBillListItem>(
                 VoucherStoredProcedures.GetPendingBillVouchers,
                 new { CompanyId = companyId, AccountId = accountId, FromDate = fromDate, ToDate = toDate },
                 commandType: CommandType.StoredProcedure);

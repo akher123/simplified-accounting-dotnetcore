@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -9,49 +11,54 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface ISupplierBillRepository
     {
-        string GetNextSupplierBillNo(long companyId);
+        Task<string> GetNextSupplierBillNoAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<SupplierBillListItem> GetSupplierBills(
+        Task<IEnumerable<SupplierBillListItem>> GetSupplierBillsAsync(
             long companyId,
             string searchBillNo,
             int? supplierId,
             string status,
             DateTime? searchBillDate,
             int pageNumber,
-            int pageSize);
+            int pageSize,
+            CancellationToken cancellationToken = default);
 
-        SupplierBill GetSupplierBillById(long supplierBillId, long companyId);
+        Task<SupplierBill> GetSupplierBillByIdAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<SupplierBillDetailListItem> GetSupplierBillDetails(long supplierBillId);
+        Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, CancellationToken cancellationToken = default);
 
-        IEnumerable<BillableMaterialReceiveListItem> GetBillableMaterialReceives(
+        Task<IEnumerable<BillableMaterialReceiveListItem>> GetBillableMaterialReceivesAsync(
             long companyId,
             int supplierId,
             long? supplierBillId,
             DateTime? receiveDateFrom,
-            DateTime? receiveDateTo);
+            DateTime? receiveDateTo,
+            CancellationToken cancellationToken = default);
 
-        SupplierBillSaveResult SaveSupplierBill(
+        Task<SupplierBillSaveResult> SaveSupplierBillAsync(
             long? supplierBillId,
             long companyId,
             long userId,
             int supplierId,
             DateTime billDate,
             string remarks,
-            IEnumerable<long> materialReceiveIds);
+            IEnumerable<long> materialReceiveIds,
+            CancellationToken cancellationToken = default);
 
-        SupplierBillActionResult SubmitSupplierBill(long supplierBillId, long companyId, long userId);
+        Task<SupplierBillActionResult> SubmitSupplierBillAsync(long supplierBillId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        SupplierBillActionResult VerifySupplierBill(
+        Task<SupplierBillActionResult> VerifySupplierBillAsync(
             long supplierBillId,
             long companyId,
             long userId,
             string action,
-            string reason);
+            string reason,
+            CancellationToken cancellationToken = default);
 
-        IEnumerable<SupplierBillJournalPreviewLine> GetSupplierBillJournalPreview(
+        Task<IEnumerable<SupplierBillJournalPreviewLine>> GetSupplierBillJournalPreviewAsync(
             long supplierBillId,
-            long companyId);
+            long companyId,
+            CancellationToken cancellationToken = default);
     }
 
     public class SupplierBillRepository : ISupplierBillRepository
@@ -63,24 +70,27 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public string GetNextSupplierBillNo(long companyId)
+        public async Task<string> GetNextSupplierBillNoAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QuerySingle<string>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QuerySingleAsync<string>(
                 SupplierBillStoredProcedures.GetNextSupplierBillNo,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<SupplierBillListItem> GetSupplierBills(
+        public async Task<IEnumerable<SupplierBillListItem>> GetSupplierBillsAsync(
             long companyId,
             string searchBillNo,
             int? supplierId,
             string status,
             DateTime? searchBillDate,
             int pageNumber,
-            int pageSize)
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<SupplierBillListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<SupplierBillListItem>(
                 SupplierBillStoredProcedures.GetSupplierBills,
                 new
                 {
@@ -95,30 +105,34 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public SupplierBill GetSupplierBillById(long supplierBillId, long companyId)
+        public async Task<SupplierBill> GetSupplierBillByIdAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<SupplierBill>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<SupplierBill>(
                 SupplierBillStoredProcedures.GetSupplierBillById,
                 new { SupplierBillId = supplierBillId, CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<SupplierBillDetailListItem> GetSupplierBillDetails(long supplierBillId)
+        public async Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<SupplierBillDetailListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<SupplierBillDetailListItem>(
                 SupplierBillStoredProcedures.GetSupplierBillDetails,
                 new { SupplierBillId = supplierBillId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<BillableMaterialReceiveListItem> GetBillableMaterialReceives(
+        public async Task<IEnumerable<BillableMaterialReceiveListItem>> GetBillableMaterialReceivesAsync(
             long companyId,
             int supplierId,
             long? supplierBillId,
             DateTime? receiveDateFrom,
-            DateTime? receiveDateTo)
+            DateTime? receiveDateTo,
+            CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<BillableMaterialReceiveListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<BillableMaterialReceiveListItem>(
                 SupplierBillStoredProcedures.GetBillableMaterialReceives,
                 new
                 {
@@ -131,14 +145,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public SupplierBillSaveResult SaveSupplierBill(
+        public async Task<SupplierBillSaveResult> SaveSupplierBillAsync(
             long? supplierBillId,
             long companyId,
             long userId,
             int supplierId,
             DateTime billDate,
             string remarks,
-            IEnumerable<long> materialReceiveIds)
+            IEnumerable<long> materialReceiveIds,
+            CancellationToken cancellationToken = default)
         {
             var table = new DataTable();
             table.Columns.Add("MaterialReceiveId", typeof(long));
@@ -150,6 +165,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 }
             }
 
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@SupplierBillId", supplierBillId > 0 ? supplierBillId : null);
             parameters.Add("@CompanyId", companyId);
@@ -164,7 +180,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
             parameters.Add("@SavedSupplierBillId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 SupplierBillStoredProcedures.SaveSupplierBill,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -177,22 +193,25 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public SupplierBillActionResult SubmitSupplierBill(long supplierBillId, long companyId, long userId)
+        public async Task<SupplierBillActionResult> SubmitSupplierBillAsync(long supplierBillId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            return ExecuteAction(
+            return await ExecuteActionAsync(
                 SupplierBillStoredProcedures.SubmitSupplierBill,
                 supplierBillId,
                 companyId,
-                userId);
+                userId,
+                cancellationToken);
         }
 
-        public SupplierBillActionResult VerifySupplierBill(
+        public async Task<SupplierBillActionResult> VerifySupplierBillAsync(
             long supplierBillId,
             long companyId,
             long userId,
             string action,
-            string reason)
+            string reason,
+            CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@SupplierBillId", supplierBillId);
             parameters.Add("@CompanyId", companyId);
@@ -202,7 +221,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 SupplierBillStoredProcedures.VerifySupplierBill,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -214,22 +233,26 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public IEnumerable<SupplierBillJournalPreviewLine> GetSupplierBillJournalPreview(
+        public async Task<IEnumerable<SupplierBillJournalPreviewLine>> GetSupplierBillJournalPreviewAsync(
             long supplierBillId,
-            long companyId)
+            long companyId,
+            CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<SupplierBillJournalPreviewLine>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<SupplierBillJournalPreviewLine>(
                 SupplierBillStoredProcedures.GetSupplierBillJournalPreview,
                 new { SupplierBillId = supplierBillId, CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        private SupplierBillActionResult ExecuteAction(
+        private async Task<SupplierBillActionResult> ExecuteActionAsync(
             string procedure,
             long supplierBillId,
             long companyId,
-            long userId)
+            long userId,
+            CancellationToken cancellationToken)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@SupplierBillId", supplierBillId);
             parameters.Add("@CompanyId", companyId);
@@ -237,7 +260,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 procedure,
                 parameters,
                 commandType: CommandType.StoredProcedure);

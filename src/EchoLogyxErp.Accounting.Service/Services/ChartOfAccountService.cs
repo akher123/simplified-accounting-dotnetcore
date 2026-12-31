@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 using EchoLogyxErp.Accounting.Shared.Models;
@@ -6,19 +10,19 @@ namespace EchoLogyxErp.Accounting.Service.Services;
 
 public interface IChartOfAccountService
 {
-    IReadOnlyList<ChartOfAccountTreeNode> GetChartOfAccount(long companyId);
+    Task<IReadOnlyList<ChartOfAccountTreeNode>> GetChartOfAccountAsync(long companyId, CancellationToken cancellationToken = default);
 
-    void SaveChartOfAccount(ChartOfAccountSaveCommand command);
+    Task SaveChartOfAccountAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken = default);
 
-    void UpdateChartOfAccount(ChartOfAccountSaveCommand command);
+    Task UpdateChartOfAccountAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken = default);
 
-    void DeleteGlAccount(long companyId, long accountId);
+    Task DeleteGlAccountAsync(long companyId, long accountId, CancellationToken cancellationToken = default);
 
-    IReadOnlyList<AccountListItem> GetGlAccountsByAccountMain(long companyId, long accountMainId, string searchText = null);
+    Task<IReadOnlyList<AccountListItem>> GetGlAccountsByAccountMainAsync(long companyId, long accountMainId, string searchText = null, CancellationToken cancellationToken = default);
 
-    IReadOnlyList<AccountListItem> GetGlAccounts(long companyId);
+    Task<IReadOnlyList<AccountListItem>> GetGlAccountsAsync(long companyId, CancellationToken cancellationToken = default);
 
-    bool IsAccountUnderMain(long companyId, long accountId, long accountMainId);
+    Task<bool> IsAccountUnderMainAsync(long companyId, long accountId, long accountMainId, CancellationToken cancellationToken = default);
 }
 
 public class ChartOfAccountService : IChartOfAccountService
@@ -32,14 +36,14 @@ public class ChartOfAccountService : IChartOfAccountService
         _repository = repository;
     }
 
-    public IReadOnlyList<ChartOfAccountTreeNode> GetChartOfAccount(long companyId)
+    public async Task<IReadOnlyList<ChartOfAccountTreeNode>> GetChartOfAccountAsync(long companyId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(companyId));
         }
 
-        var data = _repository.LoadChartOfAccountData(companyId);
+        var data = await _repository.LoadChartOfAccountDataAsync(companyId, cancellationToken);
         var lookups = ChartOfAccountLookups.Create(data.Classes, data.Mains, data.Maps, data.Accounts);
 
         var roots = new List<ChartOfAccountTreeNode>();
@@ -66,7 +70,7 @@ public class ChartOfAccountService : IChartOfAccountService
         return roots;
     }
 
-    public void SaveChartOfAccount(ChartOfAccountSaveCommand command)
+    public async Task SaveChartOfAccountAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken = default)
     {
         ValidateCommand(command);
         var name = GetAccountName(command);
@@ -82,13 +86,13 @@ public class ChartOfAccountService : IChartOfAccountService
                 throw new ArgumentException("Cannot add an account under the selected node.");
 
             case "A":
-                var accountClass = ResolveAccountClass(command);
-                if (_repository.AccountMainNameExists(command.CompanyId, name, null))
+                var accountClass = await ResolveAccountClassAsync(command, cancellationToken);
+                if (await _repository.AccountMainNameExistsAsync(command.CompanyId, name, null, cancellationToken))
                 {
                     throw new ArgumentException("Group name '" + name + "' already exists.");
                 }
 
-                if (_repository.CreateAccountMain(command.CompanyId, accountClass.AccountClassId, name) <= 0)
+                if (await _repository.CreateAccountMainAsync(command.CompanyId, accountClass.AccountClassId, name, cancellationToken) <= 0)
                 {
                     throw new ArgumentException("Main group could not be created. Check class selection or code sequence.");
                 }
@@ -96,13 +100,13 @@ public class ChartOfAccountService : IChartOfAccountService
                 break;
 
             case "M":
-                var main = ResolveAccountMain(command);
-                if (_repository.AccountMapNameExists(command.CompanyId, name, null))
+                var main = await ResolveAccountMainAsync(command, cancellationToken);
+                if (await _repository.AccountMapNameExistsAsync(command.CompanyId, name, null, cancellationToken))
                 {
                     throw new ArgumentException("Group name '" + name + "' already exists.");
                 }
 
-                if (_repository.CreateAccountMap(command.CompanyId, main.AccountMainId, null, name) <= 0)
+                if (await _repository.CreateAccountMapAsync(command.CompanyId, main.AccountMainId, null, name, cancellationToken) <= 0)
                 {
                     throw new ArgumentException("Map class could not be created.");
                 }
@@ -110,7 +114,7 @@ public class ChartOfAccountService : IChartOfAccountService
                 break;
 
             case "N":
-                SaveUnderMap(command, name, childControlCode);
+                await SaveUnderMapAsync(command, name, childControlCode, cancellationToken);
                 break;
 
             default:
@@ -118,7 +122,7 @@ public class ChartOfAccountService : IChartOfAccountService
         }
     }
 
-    public void UpdateChartOfAccount(ChartOfAccountSaveCommand command)
+    public async Task UpdateChartOfAccountAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken = default)
     {
         ValidateCommand(command);
         if (command.RecordId <= 0)
@@ -136,12 +140,12 @@ public class ChartOfAccountService : IChartOfAccountService
                 throw new ArgumentException("Cannot update the selected account.");
 
             case "M":
-                if (_repository.AccountMainNameExists(command.CompanyId, name, command.RecordId))
+                if (await _repository.AccountMainNameExistsAsync(command.CompanyId, name, command.RecordId, cancellationToken))
                 {
                     throw new ArgumentException("Group name '" + name + "' already exists.");
                 }
 
-                if (!_repository.UpdateAccountMain(command.RecordId, command.CompanyId, name))
+                if (!await _repository.UpdateAccountMainAsync(command.RecordId, command.CompanyId, name, cancellationToken))
                 {
                     throw new ArgumentException("Main group could not be updated.");
                 }
@@ -149,12 +153,12 @@ public class ChartOfAccountService : IChartOfAccountService
                 break;
 
             case "N":
-                if (_repository.AccountMapNameExists(command.CompanyId, name, command.RecordId))
+                if (await _repository.AccountMapNameExistsAsync(command.CompanyId, name, command.RecordId, cancellationToken))
                 {
                     throw new ArgumentException("Group name '" + name + "' already exists.");
                 }
 
-                if (!_repository.UpdateAccountMap(command.RecordId, command.CompanyId, name))
+                if (!await _repository.UpdateAccountMapAsync(command.RecordId, command.CompanyId, name, cancellationToken))
                 {
                     throw new ArgumentException("Map class could not be updated.");
                 }
@@ -162,12 +166,12 @@ public class ChartOfAccountService : IChartOfAccountService
                 break;
 
             case "G":
-                if (_repository.AccountNameExists(command.CompanyId, name, command.RecordId))
+                if (await _repository.AccountNameExistsAsync(command.CompanyId, name, command.RecordId, cancellationToken))
                 {
                     throw new ArgumentException("Account head '" + name + "' already exists.");
                 }
 
-                if (!_repository.UpdateAccount(command.RecordId, command.CompanyId, name))
+                if (!await _repository.UpdateAccountAsync(command.RecordId, command.CompanyId, name, cancellationToken))
                 {
                     throw new ArgumentException("Account head could not be updated.");
                 }
@@ -179,19 +183,19 @@ public class ChartOfAccountService : IChartOfAccountService
         }
     }
 
-    public void DeleteGlAccount(long companyId, long accountId)
+    public async Task DeleteGlAccountAsync(long companyId, long accountId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0 || accountId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(accountId));
         }
 
-        if (_repository.AccountHasVoucherLines(accountId))
+        if (await _repository.AccountHasVoucherLinesAsync(accountId, cancellationToken))
         {
             throw new ArgumentException("Transactions exist for this account. It cannot be deleted.");
         }
 
-        if (!_repository.DeleteAccount(accountId, companyId))
+        if (!await _repository.DeleteAccountAsync(accountId, companyId, cancellationToken))
         {
             throw new ArgumentException("GL account could not be deleted.");
         }
@@ -349,18 +353,18 @@ public class ChartOfAccountService : IChartOfAccountService
         return nodes;
     }
 
-    private void SaveUnderMap(ChartOfAccountSaveCommand command, string accountName, string childControlCode)
+    private async Task SaveUnderMapAsync(ChartOfAccountSaveCommand command, string accountName, string childControlCode, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(childControlCode))
         {
             childControlCode = "G";
         }
 
-        var selectedMap = ResolveSelectedMap(command);
+        var selectedMap = await ResolveSelectedMapAsync(command, cancellationToken);
 
         if (childControlCode == "N")
         {
-            SaveChildMap(command.CompanyId, selectedMap, accountName);
+            await SaveChildMapAsync(command.CompanyId, selectedMap, accountName, cancellationToken);
             return;
         }
 
@@ -369,10 +373,10 @@ public class ChartOfAccountService : IChartOfAccountService
             throw new ArgumentException("Select Add Child Map or Add GL.");
         }
 
-        SaveGlUnderMap(command.CompanyId, selectedMap, accountName);
+        await SaveGlUnderMapAsync(command.CompanyId, selectedMap, accountName, cancellationToken);
     }
 
-    private AccountMap ResolveSelectedMap(ChartOfAccountSaveCommand command)
+    private async Task<AccountMap> ResolveSelectedMapAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(command.Code) || command.Code.Length < 8)
         {
@@ -382,7 +386,7 @@ public class ChartOfAccountService : IChartOfAccountService
         AccountMap selectedMap = null;
         if (command.RecordId > 0)
         {
-            selectedMap = _repository.GetAccountMapById(command.RecordId);
+            selectedMap = await _repository.GetAccountMapByIdAsync(command.RecordId, cancellationToken);
         }
 
         if (selectedMap == null)
@@ -390,7 +394,7 @@ public class ChartOfAccountService : IChartOfAccountService
             var mapCode = !string.IsNullOrWhiteSpace(command.MapCode)
                 ? command.MapCode
                 : command.Code.Substring(command.Code.Length - 4, 4);
-            selectedMap = _repository.GetAccountMapByMapCode(command.CompanyId, mapCode);
+            selectedMap = await _repository.GetAccountMapByMapCodeAsync(command.CompanyId, mapCode, cancellationToken);
         }
 
         if (selectedMap == null)
@@ -398,7 +402,8 @@ public class ChartOfAccountService : IChartOfAccountService
             throw new ArgumentException("Map class was not found.");
         }
 
-        var listItem = _repository.GetMaps(command.CompanyId).FirstOrDefault(m => m.AccountMapId == selectedMap.AccountMapId);
+        var maps = await _repository.GetMapsAsync(command.CompanyId, cancellationToken);
+        var listItem = maps.FirstOrDefault(m => m.AccountMapId == selectedMap.AccountMapId);
         if (listItem == null)
         {
             throw new ArgumentException("Map class was not found.");
@@ -413,31 +418,32 @@ public class ChartOfAccountService : IChartOfAccountService
         return selectedMap;
     }
 
-    private void SaveChildMap(long companyId, AccountMap parentMap, string accountName)
+    private async Task SaveChildMapAsync(long companyId, AccountMap parentMap, string accountName, CancellationToken cancellationToken)
     {
         if (IsReservedCashBankMap(parentMap.MapCode))
         {
             throw new ArgumentException("Cash and bank maps cannot have child maps.");
         }
 
-        var glUnderParent = _repository.GetAccounts(companyId).Any(a => a.AccountMapId == parentMap.AccountMapId);
+        var accounts = await _repository.GetAccountsAsync(companyId, cancellationToken);
+        var glUnderParent = accounts.Any(a => a.AccountMapId == parentMap.AccountMapId);
         if (glUnderParent)
         {
             throw new ArgumentException("Cannot add a child map under a map that already has account heads.");
         }
 
-        if (_repository.AccountMapNameExists(companyId, accountName, null))
+        if (await _repository.AccountMapNameExistsAsync(companyId, accountName, null, cancellationToken))
         {
             throw new ArgumentException("Group name '" + accountName + "' already exists.");
         }
 
-        if (_repository.CreateAccountMap(companyId, parentMap.AccountMainId, parentMap.AccountMapId, accountName) <= 0)
+        if (await _repository.CreateAccountMapAsync(companyId, parentMap.AccountMainId, parentMap.AccountMapId, accountName, cancellationToken) <= 0)
         {
             throw new ArgumentException("Child map class could not be created.");
         }
     }
 
-    private void SaveGlUnderMap(long companyId, AccountMap selectedMap, string accountName)
+    private async Task SaveGlUnderMapAsync(long companyId, AccountMap selectedMap, string accountName, CancellationToken cancellationToken)
     {
         if (selectedMap == null || selectedMap.AccountMapId <= 0)
         {
@@ -449,19 +455,19 @@ public class ChartOfAccountService : IChartOfAccountService
             throw new ArgumentException("The selected map does not belong to the current company. Reselect the company and map.");
         }
 
-        var hasChildMaps = _repository.GetMaps(companyId)
-            .Any(m => m.ParentAccountMapId == selectedMap.AccountMapId);
+        var maps = await _repository.GetMapsAsync(companyId, cancellationToken);
+        var hasChildMaps = maps.Any(m => m.ParentAccountMapId == selectedMap.AccountMapId);
         if (hasChildMaps)
         {
             throw new ArgumentException("Cannot add an account head under a map that already has child maps.");
         }
 
-        if (_repository.AccountNameExists(companyId, accountName, null))
+        if (await _repository.AccountNameExistsAsync(companyId, accountName, null, cancellationToken))
         {
             throw new ArgumentException("Account head '" + accountName + "' already exists.");
         }
 
-        var createResult = _repository.CreateAccount(companyId, selectedMap.AccountMapId, accountName);
+        var createResult = await _repository.CreateAccountAsync(companyId, selectedMap.AccountMapId, accountName, cancellationToken);
         if (createResult.AccountId <= 0)
         {
             var message = string.IsNullOrWhiteSpace(createResult.ErrorMessage)
@@ -471,11 +477,11 @@ public class ChartOfAccountService : IChartOfAccountService
         }
     }
 
-    private AccountClassListItem ResolveAccountClass(ChartOfAccountSaveCommand command)
+    private async Task<AccountClassListItem> ResolveAccountClassAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken)
     {
         var classCode = command.Code?.Trim();
-        var match = _repository.GetClasses(command.CompanyId)
-            .FirstOrDefault(c => string.Equals(c.ClassCode, classCode, StringComparison.OrdinalIgnoreCase));
+        var classes = await _repository.GetClassesAsync(command.CompanyId, cancellationToken);
+        var match = classes.FirstOrDefault(c => string.Equals(c.ClassCode, classCode, StringComparison.OrdinalIgnoreCase));
         if (match == null)
         {
             throw new ArgumentException("Select an account class before adding.");
@@ -484,11 +490,11 @@ public class ChartOfAccountService : IChartOfAccountService
         return match;
     }
 
-    private AccountMain ResolveAccountMain(ChartOfAccountSaveCommand command)
+    private async Task<AccountMain> ResolveAccountMainAsync(ChartOfAccountSaveCommand command, CancellationToken cancellationToken)
     {
         if (command.RecordId > 0)
         {
-            var existing = _repository.GetAccountMainById(command.RecordId);
+            var existing = await _repository.GetAccountMainByIdAsync(command.RecordId, cancellationToken);
             if (existing != null && existing.CompanyId == command.CompanyId)
             {
                 return existing;
@@ -537,7 +543,7 @@ public class ChartOfAccountService : IChartOfAccountService
             string.Equals(code, mapCode, StringComparison.OrdinalIgnoreCase));
     }
 
-    public IReadOnlyList<AccountListItem> GetGlAccountsByAccountMain(long companyId, long accountMainId, string searchText = null)
+    public async Task<IReadOnlyList<AccountListItem>> GetGlAccountsByAccountMainAsync(long companyId, long accountMainId, string searchText = null, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0)
         {
@@ -549,35 +555,37 @@ public class ChartOfAccountService : IChartOfAccountService
             throw new ArgumentOutOfRangeException(nameof(accountMainId));
         }
 
-        var accounts = _repository
-            .GetGlAccountsByAccountMain(companyId, accountMainId, searchText)
+        var accounts = (await _repository
+            .GetGlAccountsByAccountMainAsync(companyId, accountMainId, searchText, cancellationToken)
+            )
             .OrderBy(a => a.AccountCode)
             .ToList();
 
         return accounts;
     }
 
-    public IReadOnlyList<AccountListItem> GetGlAccounts(long companyId)
+    public async Task<IReadOnlyList<AccountListItem>> GetGlAccountsAsync(long companyId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(companyId));
         }
 
-        return _repository
-            .GetAccounts(companyId)
+        return (await _repository
+            .GetAccountsAsync(companyId, cancellationToken)
+            )
             .OrderBy(a => a.AccountCode)
             .ToList();
     }
 
-    public bool IsAccountUnderMain(long companyId, long accountId, long accountMainId)
+    public async Task<bool> IsAccountUnderMainAsync(long companyId, long accountId, long accountMainId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0 || accountId <= 0 || accountMainId <= 0)
         {
             return false;
         }
 
-        var account = _repository.GetAccountById(accountId);
+        var account = await _repository.GetAccountByIdAsync(accountId, cancellationToken);
         return account != null
             && account.CompanyId == companyId
             && account.AccountMainId == accountMainId;

@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,9 +10,9 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IMaterialReceiveService
     {
-        string GetNextMRRNo(long companyId);
+        Task<string> GetNextMRRNoAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveListItem> SearchMaterialReceives(
+        Task<IEnumerable<MaterialReceiveListItem>> SearchMaterialReceivesAsync(
             long companyId,
             string searchMrrNo,
             string searchReceiveNo,
@@ -15,31 +20,32 @@ namespace EchoLogyxErp.Accounting.Service.Services
             string searchPoNo,
             int? supplierId,
             int pageNumber,
-            int pageSize);
+            int pageSize,
+            CancellationToken cancellationToken = default);
 
-        MaterialReceive GetMaterialReceive(long materialReceiveId, long companyId);
+        Task<MaterialReceive> GetMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveDetailListItem> GetMaterialReceiveDetails(long materialReceiveId);
+        Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountListItem> GetInventoryAccounts(long companyId);
+        Task<IEnumerable<AccountListItem>> GetInventoryAccountsAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<ItemListItem> GetItems();
+        Task<IEnumerable<ItemListItem>> GetItemsAsync(CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveTempDetailListItem> GetTempLines(long companyId, long userId);
+        Task<IEnumerable<MaterialReceiveTempDetailListItem>> GetTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        decimal GetTempLineTotal(long companyId, long userId);
+        Task<decimal> GetTempLineTotalAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void ClearTempLines(long companyId, long userId);
+        Task ClearTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void BeginEditMaterialReceive(long materialReceiveId, long companyId, long userId);
+        Task BeginEditMaterialReceiveAsync(long materialReceiveId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void SaveTempLine(MaterialReceiveTempDetail line);
+        Task SaveTempLineAsync(MaterialReceiveTempDetail line, CancellationToken cancellationToken = default);
 
-        bool DeleteTempLine(long materialReceiveTempDetailId, long companyId, long userId);
+        Task<bool> DeleteTempLineAsync(long materialReceiveTempDetailId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        long SaveMaterialReceive(MaterialReceive materialReceive, long userId);
+        Task<long> SaveMaterialReceiveAsync(MaterialReceive materialReceive, long userId, CancellationToken cancellationToken = default);
 
-        void DeleteMaterialReceive(long materialReceiveId, long companyId);
+        Task DeleteMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
     }
 
     public class MaterialReceiveService : IMaterialReceiveService
@@ -57,13 +63,13 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _chartOfAccountRepository = chartOfAccountRepository;
         }
 
-        public string GetNextMRRNo(long companyId)
+        public async Task<string> GetNextMRRNoAsync(long companyId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
-            return _materialReceiveRepository.GetNextMRRNo(companyId);
+            return await _materialReceiveRepository.GetNextMRRNoAsync(companyId, cancellationToken);
         }
 
-        public IEnumerable<MaterialReceiveListItem> SearchMaterialReceives(
+        public async Task<IEnumerable<MaterialReceiveListItem>> SearchMaterialReceivesAsync(
             long companyId,
             string searchMrrNo,
             string searchReceiveNo,
@@ -71,10 +77,11 @@ namespace EchoLogyxErp.Accounting.Service.Services
             string searchPoNo,
             int? supplierId,
             int pageNumber,
-            int pageSize)
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
-            return _materialReceiveRepository.GetMaterialReceives(
+            return await _materialReceiveRepository.GetMaterialReceivesAsync(
                 companyId,
                 searchMrrNo,
                 searchReceiveNo,
@@ -82,10 +89,11 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 searchPoNo,
                 supplierId,
                 pageNumber,
-                pageSize);
+                pageSize,
+                cancellationToken);
         }
 
-        public MaterialReceive GetMaterialReceive(long materialReceiveId, long companyId)
+        public async Task<MaterialReceive> GetMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default)
         {
             if (materialReceiveId <= 0)
             {
@@ -93,53 +101,54 @@ namespace EchoLogyxErp.Accounting.Service.Services
             }
 
             ValidateCompanyId(companyId);
-            return _materialReceiveRepository.GetMaterialReceiveById(materialReceiveId, companyId);
+            return await _materialReceiveRepository.GetMaterialReceiveByIdAsync(materialReceiveId, companyId, cancellationToken);
         }
 
-        public IEnumerable<MaterialReceiveDetailListItem> GetMaterialReceiveDetails(long materialReceiveId)
+        public async Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default)
         {
             if (materialReceiveId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(materialReceiveId));
             }
 
-            return _materialReceiveRepository.GetMaterialReceiveDetails(materialReceiveId);
+            return await _materialReceiveRepository.GetMaterialReceiveDetailsAsync(materialReceiveId, cancellationToken);
         }
 
-        public IEnumerable<AccountListItem> GetInventoryAccounts(long companyId)
+        public async Task<IEnumerable<AccountListItem>> GetInventoryAccountsAsync(long companyId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
-            return _chartOfAccountRepository
-                .GetAccounts(companyId)
+            var accounts = await _chartOfAccountRepository.GetAccountsAsync(companyId, cancellationToken);
+            return accounts
                 .Where(a => string.Equals(a.MapCode, InventoryMapCode, StringComparison.OrdinalIgnoreCase))
                 .OrderBy(a => a.AccountCode);
         }
 
-        public IEnumerable<ItemListItem> GetItems()
+        public async Task<IEnumerable<ItemListItem>> GetItemsAsync(CancellationToken cancellationToken = default)
         {
-            return _materialReceiveRepository.GetItems();
+            return await _materialReceiveRepository.GetItemsAsync(cancellationToken);
         }
 
-        public IEnumerable<MaterialReceiveTempDetailListItem> GetTempLines(long companyId, long userId)
-        {
-            ValidateCompanyId(companyId);
-            ValidateUserId(userId);
-            return _materialReceiveRepository.GetMaterialReceiveTempDetails(companyId, userId);
-        }
-
-        public decimal GetTempLineTotal(long companyId, long userId)
-        {
-            return GetTempLines(companyId, userId).Sum(x => x.Amount);
-        }
-
-        public void ClearTempLines(long companyId, long userId)
+        public async Task<IEnumerable<MaterialReceiveTempDetailListItem>> GetTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
-            _materialReceiveRepository.ClearMaterialReceiveTempDetails(companyId, userId);
+            return await _materialReceiveRepository.GetMaterialReceiveTempDetailsAsync(companyId, userId, cancellationToken);
         }
 
-        public void BeginEditMaterialReceive(long materialReceiveId, long companyId, long userId)
+        public async Task<decimal> GetTempLineTotalAsync(long companyId, long userId, CancellationToken cancellationToken = default)
+        {
+            var lines = await GetTempLinesAsync(companyId, userId, cancellationToken);
+            return lines.Sum(x => x.Amount);
+        }
+
+        public async Task ClearTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
+        {
+            ValidateCompanyId(companyId);
+            ValidateUserId(userId);
+            await _materialReceiveRepository.ClearMaterialReceiveTempDetailsAsync(companyId, userId, cancellationToken);
+        }
+
+        public async Task BeginEditMaterialReceiveAsync(long materialReceiveId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
             if (materialReceiveId <= 0)
             {
@@ -149,16 +158,16 @@ namespace EchoLogyxErp.Accounting.Service.Services
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
 
-            var header = _materialReceiveRepository.GetMaterialReceiveById(materialReceiveId, companyId);
+            var header = await _materialReceiveRepository.GetMaterialReceiveByIdAsync(materialReceiveId, companyId, cancellationToken);
             if (header == null)
             {
                 throw new ArgumentException("Material receive not found.");
             }
 
-            _materialReceiveRepository.LoadMaterialReceiveTempFromMaterialReceive(materialReceiveId, companyId, userId);
+            await _materialReceiveRepository.LoadMaterialReceiveTempFromMaterialReceiveAsync(materialReceiveId, companyId, userId, cancellationToken);
         }
 
-        public void SaveTempLine(MaterialReceiveTempDetail line)
+        public async Task SaveTempLineAsync(MaterialReceiveTempDetail line, CancellationToken cancellationToken = default)
         {
             if (line == null)
             {
@@ -183,14 +192,14 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Rate cannot be negative.");
             }
 
-            var result = _materialReceiveRepository.SaveMaterialReceiveTempDetail(line);
+            var result = await _materialReceiveRepository.SaveMaterialReceiveTempDetailAsync(line, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Line could not be saved.");
             }
         }
 
-        public bool DeleteTempLine(long materialReceiveTempDetailId, long companyId, long userId)
+        public async Task<bool> DeleteTempLineAsync(long materialReceiveTempDetailId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
             if (materialReceiveTempDetailId <= 0)
             {
@@ -199,10 +208,10 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
-            return _materialReceiveRepository.DeleteMaterialReceiveTempDetail(materialReceiveTempDetailId, companyId, userId);
+            return await _materialReceiveRepository.DeleteMaterialReceiveTempDetailAsync(materialReceiveTempDetailId, companyId, userId, cancellationToken);
         }
 
-        public long SaveMaterialReceive(MaterialReceive materialReceive, long userId)
+        public async Task<long> SaveMaterialReceiveAsync(MaterialReceive materialReceive, long userId, CancellationToken cancellationToken = default)
         {
             if (materialReceive == null)
             {
@@ -232,13 +241,13 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("PO number is required.");
             }
 
-            var inventoryAccounts = GetInventoryAccounts(materialReceive.CompanyId).ToList();
+            var inventoryAccounts = (await GetInventoryAccountsAsync(materialReceive.CompanyId, cancellationToken)).ToList();
             if (!inventoryAccounts.Any(a => a.AccountId == materialReceive.AccountId))
             {
                 throw new ArgumentException("Account must be under map code 0005.");
             }
 
-            var result = _materialReceiveRepository.SaveMaterialReceive(materialReceive, userId);
+            var result = await _materialReceiveRepository.SaveMaterialReceiveAsync(materialReceive, userId, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Material receive could not be saved.");
@@ -247,7 +256,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return result.SavedMaterialReceiveId;
         }
 
-        public void DeleteMaterialReceive(long materialReceiveId, long companyId)
+        public async Task DeleteMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default)
         {
             if (materialReceiveId <= 0)
             {
@@ -255,7 +264,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             }
 
             ValidateCompanyId(companyId);
-            var result = _materialReceiveRepository.DeleteMaterialReceive(materialReceiveId, companyId);
+            var result = await _materialReceiveRepository.DeleteMaterialReceiveAsync(materialReceiveId, companyId, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Material receive could not be deleted.");

@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 using EchoLogyxErp.Accounting.Service.Security;
@@ -8,13 +10,13 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IUserService
     {
-        IEnumerable<AppUser> GetUsers(bool includeInactive = false);
+        Task<IEnumerable<AppUser>> GetUsersAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        AppUser GetUserById(long userId);
+        Task<AppUser> GetUserByIdAsync(long userId, CancellationToken cancellationToken = default);
 
-        long CreateUser(AppUser user, string plainPassword);
+        Task<long> CreateUserAsync(AppUser user, string plainPassword, CancellationToken cancellationToken = default);
 
-        bool UpdateUser(AppUser user, string plainPassword, bool changePassword);
+        Task<bool> UpdateUserAsync(AppUser user, string plainPassword, bool changePassword, CancellationToken cancellationToken = default);
     }
 
     public class UserService : IUserService
@@ -26,22 +28,22 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _userRepository = userRepository;
         }
 
-        public IEnumerable<AppUser> GetUsers(bool includeInactive = false)
+        public async Task<IEnumerable<AppUser>> GetUsersAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _userRepository.GetUsers(includeInactive);
+            return await _userRepository.GetUsersAsync(includeInactive, cancellationToken);
         }
 
-        public AppUser GetUserById(long userId)
+        public async Task<AppUser> GetUserByIdAsync(long userId, CancellationToken cancellationToken = default)
         {
             if (userId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(userId));
             }
 
-            return _userRepository.GetUserById(userId);
+            return await _userRepository.GetUserByIdAsync(userId, cancellationToken);
         }
 
-        public long CreateUser(AppUser user, string plainPassword)
+        public async Task<long> CreateUserAsync(AppUser user, string plainPassword, CancellationToken cancellationToken = default)
         {
             ValidateUserForSave(user, isUpdate: false);
             if (string.IsNullOrWhiteSpace(plainPassword))
@@ -50,10 +52,10 @@ namespace EchoLogyxErp.Accounting.Service.Services
             }
 
             user.PasswordHash = PasswordHasher.Hash(plainPassword);
-            return _userRepository.CreateUser(user);
+            return await _userRepository.CreateUserAsync(user, cancellationToken);
         }
 
-        public bool UpdateUser(AppUser user, string plainPassword, bool changePassword)
+        public async Task<bool> UpdateUserAsync(AppUser user, string plainPassword, bool changePassword, CancellationToken cancellationToken = default)
         {
             ValidateUserForSave(user, isUpdate: true);
             if (changePassword)
@@ -66,7 +68,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 user.PasswordHash = PasswordHasher.Hash(plainPassword);
             }
 
-            return _userRepository.UpdateUser(user, changePassword);
+            return await _userRepository.UpdateUserAsync(user, changePassword, cancellationToken);
         }
 
         private static void ValidateUserForSave(AppUser user, bool isUpdate)

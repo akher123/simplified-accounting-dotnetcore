@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -10,49 +12,49 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IChartOfAccountRepository
     {
-        IEnumerable<AccountCategoryListItem> GetCategories(long companyId);
+        Task<IEnumerable<AccountCategoryListItem>> GetCategoriesAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountClassListItem> GetClasses(long companyId);
+        Task<IEnumerable<AccountClassListItem>> GetClassesAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountMainListItem> GetMains(long companyId);
+        Task<IEnumerable<AccountMainListItem>> GetMainsAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountMapListItem> GetMaps(long companyId);
+        Task<IEnumerable<AccountMapListItem>> GetMapsAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountListItem> GetAccounts(long companyId);
+        Task<IEnumerable<AccountListItem>> GetAccountsAsync(long companyId, CancellationToken cancellationToken = default);
 
-        ChartOfAccountDataBundle LoadChartOfAccountData(long companyId);
+        Task<ChartOfAccountDataBundle> LoadChartOfAccountDataAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<AccountListItem> GetGlAccountsByAccountMain(long companyId, long accountMainId, string searchText);
+        Task<IEnumerable<AccountListItem>> GetGlAccountsByAccountMainAsync(long companyId, long accountMainId, string searchText, CancellationToken cancellationToken = default);
 
-        AccountMain GetAccountMainById(long accountMainId);
+        Task<AccountMain> GetAccountMainByIdAsync(long accountMainId, CancellationToken cancellationToken = default);
 
-        AccountMap GetAccountMapById(long accountMapId);
+        Task<AccountMap> GetAccountMapByIdAsync(long accountMapId, CancellationToken cancellationToken = default);
 
-        AccountMap GetAccountMapByMapCode(long companyId, string mapCode);
+        Task<AccountMap> GetAccountMapByMapCodeAsync(long companyId, string mapCode, CancellationToken cancellationToken = default);
 
-        Account GetAccountById(long accountId);
+        Task<Account> GetAccountByIdAsync(long accountId, CancellationToken cancellationToken = default);
 
-        bool AccountMainNameExists(long companyId, string mainName, long? excludeMainId);
+        Task<bool> AccountMainNameExistsAsync(long companyId, string mainName, long? excludeMainId, CancellationToken cancellationToken = default);
 
-        bool AccountMapNameExists(long companyId, string mapName, long? excludeMapId);
+        Task<bool> AccountMapNameExistsAsync(long companyId, string mapName, long? excludeMapId, CancellationToken cancellationToken = default);
 
-        bool AccountNameExists(long companyId, string accountName, long? excludeAccountId);
+        Task<bool> AccountNameExistsAsync(long companyId, string accountName, long? excludeAccountId, CancellationToken cancellationToken = default);
 
-        long CreateAccountMain(long companyId, long accountClassId, string mainName);
+        Task<long> CreateAccountMainAsync(long companyId, long accountClassId, string mainName, CancellationToken cancellationToken = default);
 
-        long CreateAccountMap(long companyId, long accountMainId, long? parentAccountMapId, string mapName);
+        Task<long> CreateAccountMapAsync(long companyId, long accountMainId, long? parentAccountMapId, string mapName, CancellationToken cancellationToken = default);
 
-        CreateAccountResult CreateAccount(long companyId, long accountMapId, string accountName);
+        Task<CreateAccountResult> CreateAccountAsync(long companyId, long accountMapId, string accountName, CancellationToken cancellationToken = default);
 
-        bool UpdateAccountMain(long accountMainId, long companyId, string mainName);
+        Task<bool> UpdateAccountMainAsync(long accountMainId, long companyId, string mainName, CancellationToken cancellationToken = default);
 
-        bool UpdateAccountMap(long accountMapId, long companyId, string mapName);
+        Task<bool> UpdateAccountMapAsync(long accountMapId, long companyId, string mapName, CancellationToken cancellationToken = default);
 
-        bool UpdateAccount(long accountId, long companyId, string accountName);
+        Task<bool> UpdateAccountAsync(long accountId, long companyId, string accountName, CancellationToken cancellationToken = default);
 
-        bool AccountHasVoucherLines(long accountId);
+        Task<bool> AccountHasVoucherLinesAsync(long accountId, CancellationToken cancellationToken = default);
 
-        bool DeleteAccount(long accountId, long companyId);
+        Task<bool> DeleteAccountAsync(long accountId, long companyId, CancellationToken cancellationToken = default);
     }
 
     public class ChartOfAccountRepository : IChartOfAccountRepository
@@ -64,47 +66,52 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<AccountCategoryListItem> GetCategories(long companyId)
+        public async Task<IEnumerable<AccountCategoryListItem>> GetCategoriesAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountCategoryListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountCategoryListItem>(
                 ChartOfAccountStoredProcedures.GetAccountCategories,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<AccountClassListItem> GetClasses(long companyId)
+        public async Task<IEnumerable<AccountClassListItem>> GetClassesAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountClassListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountClassListItem>(
                 ChartOfAccountStoredProcedures.GetAccountClasses,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<AccountMainListItem> GetMains(long companyId)
+        public async Task<IEnumerable<AccountMainListItem>> GetMainsAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountMainListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountMainListItem>(
                 ChartOfAccountStoredProcedures.GetAccountMains,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<AccountMapListItem> GetMaps(long companyId)
+        public async Task<IEnumerable<AccountMapListItem>> GetMapsAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountMapListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountMapListItem>(
                 ChartOfAccountStoredProcedures.GetAccountMaps,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<AccountListItem> GetAccounts(long companyId)
+        public async Task<IEnumerable<AccountListItem>> GetAccountsAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountListItem>(
                 ChartOfAccountStoredProcedures.GetAccounts,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public ChartOfAccountDataBundle LoadChartOfAccountData(long companyId)
+        public async Task<ChartOfAccountDataBundle> LoadChartOfAccountDataAsync(long companyId, CancellationToken cancellationToken = default)
         {
             const string batch = @"
             EXEC " + ChartOfAccountStoredProcedures.GetAccountCategories + @" @CompanyId;
@@ -113,25 +120,40 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             EXEC " + ChartOfAccountStoredProcedures.GetAccountMaps + @" @CompanyId;
             EXEC " + ChartOfAccountStoredProcedures.GetAccounts + @" @CompanyId;";
 
-            using (var multi = _dbContext.DbConnection.QueryMultiple(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            var command = new CommandDefinition(
                 batch,
                 new { CompanyId = companyId },
-                commandTimeout: _dbContext.DefaultCommandTimeout))
+                commandTimeout: _dbContext.DefaultCommandTimeout,
+                cancellationToken: cancellationToken);
+            using (var multi = await connection.QueryMultipleAsync(command))
             {
+                cancellationToken.ThrowIfCancellationRequested();
+                var categories = (await multi.ReadAsync<AccountCategoryListItem>()).AsList();
+                cancellationToken.ThrowIfCancellationRequested();
+                var classes = (await multi.ReadAsync<AccountClassListItem>()).AsList();
+                cancellationToken.ThrowIfCancellationRequested();
+                var mains = (await multi.ReadAsync<AccountMainListItem>()).AsList();
+                cancellationToken.ThrowIfCancellationRequested();
+                var maps = (await multi.ReadAsync<AccountMapListItem>()).AsList();
+                cancellationToken.ThrowIfCancellationRequested();
+                var accounts = (await multi.ReadAsync<AccountListItem>()).AsList();
+
                 return new ChartOfAccountDataBundle
                 {
-                    Categories = multi.Read<AccountCategoryListItem>().AsList(),
-                    Classes = multi.Read<AccountClassListItem>().AsList(),
-                    Mains = multi.Read<AccountMainListItem>().AsList(),
-                    Maps = multi.Read<AccountMapListItem>().AsList(),
-                    Accounts = multi.Read<AccountListItem>().AsList()
+                    Categories = categories,
+                    Classes = classes,
+                    Mains = mains,
+                    Maps = maps,
+                    Accounts = accounts
                 };
             }
         }
 
-        public IEnumerable<AccountListItem> GetGlAccountsByAccountMain(long companyId, long accountMainId, string searchText)
+        public async Task<IEnumerable<AccountListItem>> GetGlAccountsByAccountMainAsync(long companyId, long accountMainId, string searchText, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AccountListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AccountListItem>(
                 ChartOfAccountStoredProcedures.GetGlAccountsByAccountMain,
                 new
                 {
@@ -142,71 +164,79 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public AccountMain GetAccountMainById(long accountMainId)
+        public async Task<AccountMain> GetAccountMainByIdAsync(long accountMainId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<AccountMain>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<AccountMain>(
                 ChartOfAccountStoredProcedures.GetAccountMainById,
                 new { AccountMainId = accountMainId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public AccountMap GetAccountMapById(long accountMapId)
+        public async Task<AccountMap> GetAccountMapByIdAsync(long accountMapId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<AccountMap>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<AccountMap>(
                 ChartOfAccountStoredProcedures.GetAccountMapById,
                 new { AccountMapId = accountMapId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public AccountMap GetAccountMapByMapCode(long companyId, string mapCode)
+        public async Task<AccountMap> GetAccountMapByMapCodeAsync(long companyId, string mapCode, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<AccountMap>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<AccountMap>(
                 ChartOfAccountStoredProcedures.GetAccountMapByMapCode,
                 new { CompanyId = companyId, MapCode = mapCode },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Account GetAccountById(long accountId)
+        public async Task<Account> GetAccountByIdAsync(long accountId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<Account>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<Account>(
                 ChartOfAccountStoredProcedures.GetAccountById,
                 new { AccountId = accountId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool AccountMainNameExists(long companyId, string mainName, long? excludeMainId)
+        public async Task<bool> AccountMainNameExistsAsync(long companyId, string mainName, long? excludeMainId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.ExecuteScalar<bool>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.ExecuteScalarAsync<bool>(
                 ChartOfAccountStoredProcedures.AccountMainNameExists,
                 new { CompanyId = companyId, MainName = mainName, ExcludeMainId = excludeMainId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool AccountMapNameExists(long companyId, string mapName, long? excludeMapId)
+        public async Task<bool> AccountMapNameExistsAsync(long companyId, string mapName, long? excludeMapId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.ExecuteScalar<bool>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.ExecuteScalarAsync<bool>(
                 ChartOfAccountStoredProcedures.AccountMapNameExists,
                 new { CompanyId = companyId, MapName = mapName, ExcludeMapId = excludeMapId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool AccountNameExists(long companyId, string accountName, long? excludeAccountId)
+        public async Task<bool> AccountNameExistsAsync(long companyId, string accountName, long? excludeAccountId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.ExecuteScalar<bool>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.ExecuteScalarAsync<bool>(
                 ChartOfAccountStoredProcedures.AccountNameExists,
                 new { CompanyId = companyId, AccountName = accountName, ExcludeAccountId = excludeAccountId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreateAccountMain(long companyId, long accountClassId, string mainName)
+        public async Task<long> CreateAccountMainAsync(long companyId, long accountClassId, string mainName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@AccountClassId", accountClassId);
             parameters.Add("@MainName", mainName);
             parameters.Add("@AccountMainId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.CreateAccountMain,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -214,8 +244,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@AccountMainId");
         }
 
-        public long CreateAccountMap(long companyId, long accountMainId, long? parentAccountMapId, string mapName)
+        public async Task<long> CreateAccountMapAsync(long companyId, long accountMainId, long? parentAccountMapId, string mapName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@AccountMainId", accountMainId);
@@ -226,7 +257,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@MapName", mapName);
             parameters.Add("@AccountMapId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.CreateAccountMap,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -234,8 +265,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@AccountMapId");
         }
 
-        public CreateAccountResult CreateAccount(long companyId, long accountMapId, string accountName)
+        public async Task<CreateAccountResult> CreateAccountAsync(long companyId, long accountMapId, string accountName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@AccountMapId", accountMapId);
@@ -243,7 +275,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@AccountId", dbType: DbType.Int64, direction: ParameterDirection.Output);
             parameters.Add("@ErrorMessage", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.CreateAccount,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -255,15 +287,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public bool UpdateAccountMain(long accountMainId, long companyId, string mainName)
+        public async Task<bool> UpdateAccountMainAsync(long accountMainId, long companyId, string mainName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@AccountMainId", accountMainId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@MainName", mainName);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.UpdateAccountMain,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -271,15 +304,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool UpdateAccountMap(long accountMapId, long companyId, string mapName)
+        public async Task<bool> UpdateAccountMapAsync(long accountMapId, long companyId, string mapName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@AccountMapId", accountMapId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@MapName", mapName);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.UpdateAccountMap,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -287,15 +321,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool UpdateAccount(long accountId, long companyId, string accountName)
+        public async Task<bool> UpdateAccountAsync(long accountId, long companyId, string accountName, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@AccountId", accountId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@AccountName", accountName);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.UpdateAccount,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -303,22 +338,24 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool AccountHasVoucherLines(long accountId)
+        public async Task<bool> AccountHasVoucherLinesAsync(long accountId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.ExecuteScalar<bool>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.ExecuteScalarAsync<bool>(
                 ChartOfAccountStoredProcedures.AccountHasVoucherLines,
                 new { AccountId = accountId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool DeleteAccount(long accountId, long companyId)
+        public async Task<bool> DeleteAccountAsync(long accountId, long companyId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@AccountId", accountId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 ChartOfAccountStoredProcedures.DeleteAccount,
                 parameters,
                 commandType: CommandType.StoredProcedure);

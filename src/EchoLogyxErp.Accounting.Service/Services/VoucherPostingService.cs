@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 using EchoLogyxErp.Accounting.Shared.Models;
@@ -9,37 +11,37 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IVoucherPostingService
     {
-        string GetNextPostNo(long companyId);
+        Task<string> GetNextPostNoAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherListItem> SearchVouchers(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize);
+        Task<IEnumerable<VoucherListItem>> SearchVouchersAsync(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize, CancellationToken cancellationToken = default);
 
-        void ApproveVoucher(long voucherId, long companyId, long userId);
+        Task ApproveVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void RejectVoucher(long voucherId, long companyId, long userId, string rejectionReason);
+        Task RejectVoucherAsync(long voucherId, long companyId, long userId, string rejectionReason, CancellationToken cancellationToken = default);
 
-        Voucher GetVoucher(long voucherId);
+        Task<Voucher> GetVoucherAsync(long voucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherLineListItem> GetVoucherLines(long voucherId);
+        Task<IEnumerable<VoucherLineListItem>> GetVoucherLinesAsync(long voucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<VoucherTempLineListItem> GetTempLines(long companyId, long userId);
+        Task<IEnumerable<VoucherTempLineListItem>> GetTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        VoucherTempBalance GetTempBalance(long companyId, long userId);
+        Task<VoucherTempBalance> GetTempBalanceAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
         VoucherTempBalance ComputeTempBalance(IReadOnlyList<VoucherTempLineListItem> lines);
 
-        void ClearTempLines(long companyId, long userId);
+        Task ClearTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void BeginEditVoucher(long voucherId, long companyId, long userId);
+        Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        long SaveTempLine(VoucherTempLine line, string voucherTypeCode);
+        Task<long> SaveTempLineAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken = default);
 
-        bool DeleteTempLine(long voucherTempLineId, long companyId, long userId);
+        Task<bool> DeleteTempLineAsync(long voucherTempLineId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        long SaveVoucher(Voucher voucher, long userId);
+        Task<long> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucher(long voucherId, long companyId);
+        Task<bool> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<PendingBillListItem> GetPendingBills(long companyId, long accountId, DateTime? fromDate, DateTime? toDate);
+        Task<IEnumerable<PendingBillListItem>> GetPendingBillsAsync(long companyId, long accountId, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
 
         bool IsChequeVoucherType(string typeCode);
 
@@ -66,19 +68,19 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _currencyRepository = currencyRepository;
         }
 
-        public string GetNextPostNo(long companyId)
+        public async Task<string> GetNextPostNoAsync(long companyId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
-            return _voucherRepository.GetNextPostNo(companyId);
+            return await _voucherRepository.GetNextPostNoAsync(companyId, cancellationToken);
         }
 
-        public IEnumerable<VoucherListItem> SearchVouchers(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize)
+        public async Task<IEnumerable<VoucherListItem>> SearchVouchersAsync(long companyId, string searchPostNo, string searchVoucherNo, DateTime? searchDate, string voucherStatus, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
-            return _voucherRepository.GetVouchers(companyId, searchPostNo, searchVoucherNo, searchDate, voucherStatus, pageNumber, pageSize);
+            return await _voucherRepository.GetVouchersAsync(companyId, searchPostNo, searchVoucherNo, searchDate, voucherStatus, pageNumber, pageSize, cancellationToken);
         }
 
-        public void ApproveVoucher(long voucherId, long companyId, long userId)
+        public async Task ApproveVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
             if (voucherId <= 0)
             {
@@ -88,14 +90,14 @@ namespace EchoLogyxErp.Accounting.Service.Services
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
 
-            var result = _voucherRepository.SetVoucherApproval(voucherId, companyId, userId, approve: true, rejectionReason: null);
+            var result = await _voucherRepository.SetVoucherApprovalAsync(voucherId, companyId, userId, approve: true, rejectionReason: null, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Voucher could not be approved.");
             }
         }
 
-        public void RejectVoucher(long voucherId, long companyId, long userId, string rejectionReason)
+        public async Task RejectVoucherAsync(long voucherId, long companyId, long userId, string rejectionReason, CancellationToken cancellationToken = default)
         {
             if (voucherId <= 0)
             {
@@ -110,43 +112,44 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Rejection reason is required.");
             }
 
-            var result = _voucherRepository.SetVoucherApproval(voucherId, companyId, userId, approve: false, rejectionReason: rejectionReason.Trim());
+            var result = await _voucherRepository.SetVoucherApprovalAsync(voucherId, companyId, userId, approve: false, rejectionReason: rejectionReason.Trim(), cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Voucher could not be rejected.");
             }
         }
 
-        public Voucher GetVoucher(long voucherId)
+        public async Task<Voucher> GetVoucherAsync(long voucherId, CancellationToken cancellationToken = default)
         {
             if (voucherId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherId));
             }
 
-            return _voucherRepository.GetVoucherById(voucherId);
+            return await _voucherRepository.GetVoucherByIdAsync(voucherId, cancellationToken);
         }
 
-        public IEnumerable<VoucherLineListItem> GetVoucherLines(long voucherId)
+        public async Task<IEnumerable<VoucherLineListItem>> GetVoucherLinesAsync(long voucherId, CancellationToken cancellationToken = default)
         {
             if (voucherId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherId));
             }
 
-            return _voucherRepository.GetVoucherLines(voucherId);
+            return await _voucherRepository.GetVoucherLinesAsync(voucherId, cancellationToken);
         }
 
-        public IEnumerable<VoucherTempLineListItem> GetTempLines(long companyId, long userId)
+        public async Task<IEnumerable<VoucherTempLineListItem>> GetTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
-            return _voucherRepository.GetVoucherTempLines(companyId, userId);
+            return await _voucherRepository.GetVoucherTempLinesAsync(companyId, userId, cancellationToken);
         }
 
-        public VoucherTempBalance GetTempBalance(long companyId, long userId)
+        public async Task<VoucherTempBalance> GetTempBalanceAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            return ComputeTempBalance(GetTempLines(companyId, userId).ToList());
+            var lines = await GetTempLinesAsync(companyId, userId, cancellationToken);
+            return ComputeTempBalance(lines.ToList());
         }
 
         public VoucherTempBalance ComputeTempBalance(IReadOnlyList<VoucherTempLineListItem> lines)
@@ -179,39 +182,39 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return balance;
         }
 
-        public void ClearTempLines(long companyId, long userId)
+        public async Task ClearTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
             ValidateUserId(userId);
-            _voucherRepository.ClearVoucherTempLines(companyId, userId);
+            await _voucherRepository.ClearVoucherTempLinesAsync(companyId, userId, cancellationToken);
         }
 
-        public void BeginEditVoucher(long voucherId, long companyId, long userId)
+        public async Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            var voucher = GetVoucher(voucherId);
+            var voucher = await GetVoucherAsync(voucherId, cancellationToken);
             if (voucher == null || voucher.CompanyId != companyId)
             {
                 throw new ArgumentException("Voucher not found for this company.");
             }
 
-            _voucherRepository.LoadVoucherTempFromVoucher(voucherId, companyId, userId, voucher.VoucherTypeId);
+            await _voucherRepository.LoadVoucherTempFromVoucherAsync(voucherId, companyId, userId, voucher.VoucherTypeId, cancellationToken);
         }
 
-        public long SaveTempLine(VoucherTempLine line, string voucherTypeCode)
+        public async Task<long> SaveTempLineAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken = default)
         {
-            ValidateTempLine(line);
+            await ValidateTempLineAsync(line, cancellationToken);
             ValidateAmounts(line.DebitAmount, line.CreditAmount);
-            ValidateBillRules(line, voucherTypeCode);
+            await ValidateBillRulesAsync(line, voucherTypeCode, cancellationToken);
 
-            return _voucherRepository.SaveVoucherTempLine(line);
+            return await _voucherRepository.SaveVoucherTempLineAsync(line, cancellationToken);
         }
 
-        public bool DeleteTempLine(long voucherTempLineId, long companyId, long userId)
+        public async Task<bool> DeleteTempLineAsync(long voucherTempLineId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            return _voucherRepository.DeleteVoucherTempLine(voucherTempLineId, companyId, userId);
+            return await _voucherRepository.DeleteVoucherTempLineAsync(voucherTempLineId, companyId, userId, cancellationToken);
         }
 
-        public long SaveVoucher(Voucher voucher, long userId)
+        public async Task<long> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default)
         {
             ValidateUserId(userId);
             ValidateCompanyId(voucher.CompanyId);
@@ -231,18 +234,18 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Voucher type is required.");
             }
 
-            var balance = GetTempBalance(voucher.CompanyId, userId);
+            var balance = await GetTempBalanceAsync(voucher.CompanyId, userId, cancellationToken);
             if (!balance.IsBalanced)
             {
                 throw new ArgumentException("Debit and credit must be equal before saving the voucher.");
             }
 
-            if (_voucherRepository.VoucherNoExists(voucher.CompanyId, voucher.VoucherTypeId, voucher.VoucherNo, voucher.VoucherId > 0 ? voucher.VoucherId : (long?)null))
+            if (await _voucherRepository.VoucherNoExistsAsync(voucher.CompanyId, voucher.VoucherTypeId, voucher.VoucherNo, voucher.VoucherId > 0 ? voucher.VoucherId : (long?)null, cancellationToken))
             {
                 throw new ArgumentException("Voucher number already exists for this voucher type.");
             }
 
-            var result = _voucherRepository.SaveVoucher(voucher, userId);
+            var result = await _voucherRepository.SaveVoucherAsync(voucher, userId, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Voucher could not be saved.");
@@ -251,9 +254,9 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return result.VoucherId;
         }
 
-        public bool DeleteVoucher(long voucherId, long companyId)
+        public async Task<bool> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default)
         {
-            var result = _voucherRepository.DeleteVoucher(voucherId, companyId);
+            var result = await _voucherRepository.DeleteVoucherAsync(voucherId, companyId, cancellationToken);
             if (!result.Success)
             {
                 throw new ArgumentException(result.Message ?? "Voucher could not be deleted.");
@@ -262,7 +265,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return true;
         }
 
-        public IEnumerable<PendingBillListItem> GetPendingBills(long companyId, long accountId, DateTime? fromDate, DateTime? toDate)
+        public async Task<IEnumerable<PendingBillListItem>> GetPendingBillsAsync(long companyId, long accountId, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default)
         {
             ValidateCompanyId(companyId);
             if (accountId <= 0)
@@ -270,7 +273,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentOutOfRangeException(nameof(accountId));
             }
 
-            return _voucherRepository.GetPendingBillVouchers(companyId, accountId, fromDate, toDate);
+            return await _voucherRepository.GetPendingBillVouchersAsync(companyId, accountId, fromDate, toDate, cancellationToken);
         }
 
         public bool IsChequeVoucherType(string typeCode)
@@ -284,14 +287,14 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return string.Equals(typeCode?.Trim(), BillVoucherTypeCode, StringComparison.OrdinalIgnoreCase);
         }
 
-        private void ValidateBillRules(VoucherTempLine line, string voucherTypeCode)
+        private async Task ValidateBillRulesAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken)
         {
             if (!IsBillVoucherType(voucherTypeCode) || line.CreditAmount <= 0)
             {
                 return;
             }
 
-            if (!IsPayableAccount(line.AccountId))
+            if (!await IsPayableAccountAsync(line.AccountId, cancellationToken))
             {
                 return;
             }
@@ -302,9 +305,9 @@ namespace EchoLogyxErp.Accounting.Service.Services
             }
         }
 
-        private bool IsPayableAccount(long accountId)
+        private async Task<bool> IsPayableAccountAsync(long accountId, CancellationToken cancellationToken)
         {
-            var account = _chartOfAccountRepository.GetAccountById(accountId);
+            var account = await _chartOfAccountRepository.GetAccountByIdAsync(accountId, cancellationToken);
             if (account == null)
             {
                 return false;
@@ -321,7 +324,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 && PayableAccountPrefixes.Any(p => code.StartsWith(p, StringComparison.OrdinalIgnoreCase));
         }
 
-        private void ValidateTempLine(VoucherTempLine line)
+        private async Task ValidateTempLineAsync(VoucherTempLine line, CancellationToken cancellationToken)
         {
             if (line.CompanyId <= 0)
             {
@@ -353,7 +356,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Currency is required. Add BDT in Currencies (Master setup).");
             }
 
-            var currency = _currencyRepository.GetCurrencyById(line.CurrencyId.Value);
+            var currency = await _currencyRepository.GetCurrencyByIdAsync(line.CurrencyId.Value, cancellationToken);
             if (currency == null || currency.CompanyId != line.CompanyId)
             {
                 throw new ArgumentException("Invalid currency for this company.");

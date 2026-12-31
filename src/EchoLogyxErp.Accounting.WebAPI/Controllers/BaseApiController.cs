@@ -1,11 +1,9 @@
 ﻿using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Providers;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers
 {
-    [Authorize]
+    //[Authorize]
     public abstract class BaseApiController<T> : ControllerBase
     {
         public ILoggedInUser LoggedInUser

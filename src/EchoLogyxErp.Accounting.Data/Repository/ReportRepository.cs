@@ -1,30 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Shared.Models;
-using System.Data;
 
 namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IReportRepository
     {
-        IEnumerable<VoucherReportRow> GetVoucherReport(long companyId, long voucherId);
+        Task<IEnumerable<VoucherReportRow>> GetVoucherReportAsync(long companyId, long voucherId, CancellationToken cancellationToken = default);
 
-        IEnumerable<LedgerReportRow> GetGeneralLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate);
+        Task<IEnumerable<LedgerReportRow>> GetGeneralLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default);
 
-        IEnumerable<SupplierLedgerReportRow> GetSupplierLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate);
+        Task<IEnumerable<SupplierLedgerReportRow>> GetSupplierLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default);
 
-        IEnumerable<PaymentRegisterReportRow> GetPaymentRegisterReport(
+        Task<IEnumerable<PaymentRegisterReportRow>> GetPaymentRegisterReportAsync(
             long companyId,
             long userId,
             DateTime? fromDate,
             DateTime? toDate,
-            string voucherStatus);
+            string voucherStatus,
+            CancellationToken cancellationToken = default);
 
-        IEnumerable<ApAgingReportRow> GetApAgingReport(
+        Task<IEnumerable<ApAgingReportRow>> GetApAgingReportAsync(
             long companyId,
             long userId,
             DateTime asOfDate,
-            int? supplierId);
+            int? supplierId,
+            CancellationToken cancellationToken = default);
     }
 
     public sealed class ReportRepository : IReportRepository
@@ -36,18 +42,20 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<VoucherReportRow> GetVoucherReport(long companyId, long voucherId)
+        public async Task<IEnumerable<VoucherReportRow>> GetVoucherReportAsync(long companyId, long voucherId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherReportRow>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherReportRow>(
                 ReportStoredProcedures.GetVoucherReport,
                 new { CompanyId = companyId, VoucherId = voucherId },
                 commandType: CommandType.StoredProcedure,
                 commandTimeout: _dbContext.ReportCommandTimeout);
         }
 
-        public IEnumerable<LedgerReportRow> GetGeneralLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate)
+        public async Task<IEnumerable<LedgerReportRow>> GetGeneralLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<LedgerReportRow>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<LedgerReportRow>(
                 ReportStoredProcedures.GetGeneralLedgerReport,
                 new
                 {
@@ -61,9 +69,10 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandTimeout: _dbContext.ReportCommandTimeout);
         }
 
-        public IEnumerable<SupplierLedgerReportRow> GetSupplierLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate)
+        public async Task<IEnumerable<SupplierLedgerReportRow>> GetSupplierLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<SupplierLedgerReportRow>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<SupplierLedgerReportRow>(
                 ReportStoredProcedures.GetSupplierLedgerReport,
                 new
                 {
@@ -77,14 +86,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandTimeout: _dbContext.ReportCommandTimeout);
         }
 
-        public IEnumerable<PaymentRegisterReportRow> GetPaymentRegisterReport(
+        public async Task<IEnumerable<PaymentRegisterReportRow>> GetPaymentRegisterReportAsync(
             long companyId,
             long userId,
             DateTime? fromDate,
             DateTime? toDate,
-            string voucherStatus)
+            string voucherStatus,
+            CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<PaymentRegisterReportRow>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<PaymentRegisterReportRow>(
                 ReportStoredProcedures.GetPaymentRegisterReport,
                 new
                 {
@@ -98,19 +109,21 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandTimeout: _dbContext.ReportCommandTimeout);
         }
 
-        public IEnumerable<ApAgingReportRow> GetApAgingReport(
+        public async Task<IEnumerable<ApAgingReportRow>> GetApAgingReportAsync(
             long companyId,
             long userId,
             DateTime asOfDate,
-            int? supplierId)
+            int? supplierId,
+            CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@UserId", userId);
             parameters.Add("@AsOfDate", asOfDate.Date, DbType.Date);
             parameters.Add("@SupplierId", supplierId, DbType.Int32);
 
-            return _dbContext.DbConnection.Query<ApAgingReportRow>(
+            return await connection.QueryAsync<ApAgingReportRow>(
                 ReportStoredProcedures.GetApAgingReport,
                 parameters,
                 commandType: CommandType.StoredProcedure,

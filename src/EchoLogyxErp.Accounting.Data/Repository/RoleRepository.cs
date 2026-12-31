@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,9 +10,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IRoleRepository
     {
-        IEnumerable<Role> GetRoles(bool includeInactive = false);
+        Task<IEnumerable<Role>> GetRolesAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        Role GetRoleById(long roleId);
+        Task<Role> GetRoleByIdAsync(long roleId, CancellationToken cancellationToken = default);
     }
 
     public class RoleRepository : IRoleRepository
@@ -22,17 +24,19 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<Role> GetRoles(bool includeInactive = false)
+        public async Task<IEnumerable<Role>> GetRolesAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<Role>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<Role>(
                 RoleStoredProcedures.GetRoles,
                 new { IncludeInactive = includeInactive },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Role GetRoleById(long roleId)
+        public async Task<Role> GetRoleByIdAsync(long roleId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<Role>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<Role>(
                 RoleStoredProcedures.GetRoleById,
                 new { RoleId = roleId },
                 commandType: CommandType.StoredProcedure);

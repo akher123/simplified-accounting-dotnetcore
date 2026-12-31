@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,17 +10,17 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IUserRepository
     {
-        IEnumerable<AppUser> GetUsers(bool includeInactive = false);
+        Task<IEnumerable<AppUser>> GetUsersAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        AppUser GetUserById(long userId);
+        Task<AppUser> GetUserByIdAsync(long userId, CancellationToken cancellationToken = default);
 
-        AppUser GetUserByUserName(string userName);
+        Task<AppUser> GetUserByUserNameAsync(string userName, CancellationToken cancellationToken = default);
 
-        long CreateUser(AppUser user);
+        Task<long> CreateUserAsync(AppUser user, CancellationToken cancellationToken = default);
 
-        bool UpdateUser(AppUser user, bool updatePassword);
+        Task<bool> UpdateUserAsync(AppUser user, bool updatePassword, CancellationToken cancellationToken = default);
 
-        void UpdateLastLogin(long userId);
+        Task UpdateLastLoginAsync(long userId, CancellationToken cancellationToken = default);
     }
 
     public class UserRepository : IUserRepository
@@ -30,32 +32,36 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<AppUser> GetUsers(bool includeInactive = false)
+        public async Task<IEnumerable<AppUser>> GetUsersAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<AppUser>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<AppUser>(
                 UserStoredProcedures.GetUsers,
                 new { IncludeInactive = includeInactive },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public AppUser GetUserById(long userId)
+        public async Task<AppUser> GetUserByIdAsync(long userId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<AppUser>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<AppUser>(
                 UserStoredProcedures.GetUserById,
                 new { UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public AppUser GetUserByUserName(string userName)
+        public async Task<AppUser> GetUserByUserNameAsync(string userName, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<AppUser>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<AppUser>(
                 UserStoredProcedures.GetUserByUserName,
                 new { UserName = userName },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreateUser(AppUser user)
+        public async Task<long> CreateUserAsync(AppUser user, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@UserName", user.UserName);
             parameters.Add("@DisplayName", user.DisplayName);
@@ -67,7 +73,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@CreatedBy", user.CreatedBy);
             parameters.Add("@UserId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 UserStoredProcedures.CreateUser,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -75,8 +81,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@UserId");
         }
 
-        public bool UpdateUser(AppUser user, bool updatePassword)
+        public async Task<bool> UpdateUserAsync(AppUser user, bool updatePassword, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@UserId", user.UserId);
             parameters.Add("@UserName", user.UserName);
@@ -90,7 +97,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@UpdatedBy", user.UpdatedBy);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 UserStoredProcedures.UpdateUser,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -98,9 +105,10 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public void UpdateLastLogin(long userId)
+        public async Task UpdateLastLoginAsync(long userId, CancellationToken cancellationToken = default)
         {
-            _dbContext.DbConnection.Execute(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
                 UserStoredProcedures.UpdateUserLastLogin,
                 new { UserId = userId },
                 commandType: CommandType.StoredProcedure);

@@ -1,6 +1,6 @@
-﻿using Microsoft.Data.SqlClient;
-using System;
+using Microsoft.Data.SqlClient;
 using System.Data;
+using System.Data.Common;
 
 
 namespace EchoLogyxErp.Accounting.Data.Context
@@ -37,6 +37,13 @@ namespace EchoLogyxErp.Accounting.Data.Context
                 EnsureConnectionOpen();
                 return _dbConnection;
             }
+        }
+
+        public async Task<IDbConnection> GetOpenConnectionAsync(CancellationToken cancellationToken = default)
+        {
+            ThrowIfDisposed();
+            await EnsureConnectionOpenAsync(cancellationToken);
+            return _dbConnection;
         }
 
         public IDbTransaction BeginTransaction()
@@ -82,6 +89,26 @@ namespace EchoLogyxErp.Accounting.Data.Context
             if (_dbConnection.State != ConnectionState.Open)
             {
                 _dbConnection.Open();
+            }
+        }
+
+        private async Task EnsureConnectionOpenAsync(CancellationToken cancellationToken)
+        {
+            if (_dbConnection.State == ConnectionState.Broken)
+            {
+                _dbConnection.Close();
+            }
+
+            if (_dbConnection.State != ConnectionState.Open)
+            {
+                if (_dbConnection is DbConnection dbConnection)
+                {
+                    await dbConnection.OpenAsync(cancellationToken);
+                }
+                else
+                {
+                    _dbConnection.Open();
+                }
             }
         }
 

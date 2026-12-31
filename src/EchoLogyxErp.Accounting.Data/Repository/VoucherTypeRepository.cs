@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,15 +10,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IVoucherTypeRepository
     {
-        IEnumerable<VoucherType> GetVoucherTypes();
+        Task<IEnumerable<VoucherType>> GetVoucherTypesAsync(CancellationToken cancellationToken = default);
 
-        VoucherType GetVoucherTypeById(long voucherTypeId);
+        Task<VoucherType> GetVoucherTypeByIdAsync(long voucherTypeId, CancellationToken cancellationToken = default);
 
-        long CreateVoucherType(VoucherType voucherType);
+        Task<long> CreateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default);
 
-        bool UpdateVoucherType(VoucherType voucherType);
+        Task<bool> UpdateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucherType(long voucherTypeId);
+        Task<bool> DeleteVoucherTypeAsync(long voucherTypeId, CancellationToken cancellationToken = default);
     }
 
     public class VoucherTypeRepository : IVoucherTypeRepository
@@ -28,30 +30,33 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<VoucherType> GetVoucherTypes()
+        public async Task<IEnumerable<VoucherType>> GetVoucherTypesAsync(CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherType>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherType>(
                 VoucherTypeStoredProcedures.GetVoucherTypes,
                 commandType: CommandType.StoredProcedure);
         }
 
-        public VoucherType GetVoucherTypeById(long voucherTypeId)
+        public async Task<VoucherType> GetVoucherTypeByIdAsync(long voucherTypeId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<VoucherType>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<VoucherType>(
                 VoucherTypeStoredProcedures.GetVoucherTypeById,
                 new { VoucherTypeId = voucherTypeId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreateVoucherType(VoucherType voucherType)
+        public async Task<long> CreateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@TypeCode", voucherType.TypeCode);
             parameters.Add("@TypeName", voucherType.TypeName);
             parameters.Add("@Remarks", voucherType.Remarks);
             parameters.Add("@VoucherTypeId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherTypeStoredProcedures.CreateVoucherType,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -59,8 +64,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@VoucherTypeId");
         }
 
-        public bool UpdateVoucherType(VoucherType voucherType)
+        public async Task<bool> UpdateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherTypeId", voucherType.VoucherTypeId);
             parameters.Add("@TypeCode", voucherType.TypeCode);
@@ -68,7 +74,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", voucherType.Remarks);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherTypeStoredProcedures.UpdateVoucherType,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -76,13 +82,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeleteVoucherType(long voucherTypeId)
+        public async Task<bool> DeleteVoucherTypeAsync(long voucherTypeId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherTypeId", voucherTypeId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherTypeStoredProcedures.DeleteVoucherType,
                 parameters,
                 commandType: CommandType.StoredProcedure);

@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,15 +8,15 @@ namespace EchoLogyxErp.Accounting.Service.Services;
 
 public interface IPaymentModeService
 {
-    IEnumerable<PaymentMode> GetPaymentModes(long companyId);
+    Task<IEnumerable<PaymentMode>> GetPaymentModesAsync(long companyId, CancellationToken cancellationToken = default);
 
-    PaymentMode GetPaymentModeById(long paymentModeId);
+    Task<PaymentMode> GetPaymentModeByIdAsync(long paymentModeId, CancellationToken cancellationToken = default);
 
-    long CreatePaymentMode(PaymentMode paymentMode);
+    Task<long> CreatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default);
 
-    bool UpdatePaymentMode(PaymentMode paymentMode);
+    Task<bool> UpdatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default);
 
-    bool DeletePaymentMode(long paymentModeId);
+    Task<bool> DeletePaymentModeAsync(long paymentModeId, CancellationToken cancellationToken = default);
 }
 
 public class PaymentModeService : IPaymentModeService
@@ -25,46 +28,46 @@ public class PaymentModeService : IPaymentModeService
         _paymentModeRepository = paymentModeRepository;
     }
 
-    public IEnumerable<PaymentMode> GetPaymentModes(long companyId)
+    public async Task<IEnumerable<PaymentMode>> GetPaymentModesAsync(long companyId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(companyId));
         }
 
-        return _paymentModeRepository.GetPaymentModes(companyId);
+        return await _paymentModeRepository.GetPaymentModesAsync(companyId, cancellationToken);
     }
 
-    public PaymentMode GetPaymentModeById(long paymentModeId)
+    public async Task<PaymentMode> GetPaymentModeByIdAsync(long paymentModeId, CancellationToken cancellationToken = default)
     {
         if (paymentModeId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(paymentModeId));
         }
 
-        return _paymentModeRepository.GetPaymentModeById(paymentModeId);
+        return await _paymentModeRepository.GetPaymentModeByIdAsync(paymentModeId, cancellationToken);
     }
 
-    public long CreatePaymentMode(PaymentMode paymentMode)
+    public async Task<long> CreatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default)
     {
         ValidatePaymentModeForSave(paymentMode, requirePaymentModeId: false);
-        return _paymentModeRepository.CreatePaymentMode(paymentMode);
+        return await _paymentModeRepository.CreatePaymentModeAsync(paymentMode, cancellationToken);
     }
 
-    public bool UpdatePaymentMode(PaymentMode paymentMode)
+    public async Task<bool> UpdatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default)
     {
         ValidatePaymentModeForSave(paymentMode, requirePaymentModeId: true);
-        return _paymentModeRepository.UpdatePaymentMode(paymentMode);
+        return await _paymentModeRepository.UpdatePaymentModeAsync(paymentMode, cancellationToken);
     }
 
-    public bool DeletePaymentMode(long paymentModeId)
+    public async Task<bool> DeletePaymentModeAsync(long paymentModeId, CancellationToken cancellationToken = default)
     {
         if (paymentModeId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(paymentModeId));
         }
 
-        return _paymentModeRepository.DeletePaymentMode(paymentModeId);
+        return await _paymentModeRepository.DeletePaymentModeAsync(paymentModeId, cancellationToken);
     }
 
     private static void ValidatePaymentModeForSave(PaymentMode paymentMode, bool requirePaymentModeId)

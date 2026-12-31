@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -7,15 +9,15 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IVoucherTypeService
     {
-        IEnumerable<VoucherType> GetVoucherTypes();
+        Task<IEnumerable<VoucherType>> GetVoucherTypesAsync(CancellationToken cancellationToken = default);
 
-        VoucherType GetVoucherTypeById(long voucherTypeId);
+        Task<VoucherType> GetVoucherTypeByIdAsync(long voucherTypeId, CancellationToken cancellationToken = default);
 
-        long CreateVoucherType(VoucherType voucherType);
+        Task<long> CreateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default);
 
-        bool UpdateVoucherType(VoucherType voucherType);
+        Task<bool> UpdateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucherType(long voucherTypeId);
+        Task<bool> DeleteVoucherTypeAsync(long voucherTypeId, CancellationToken cancellationToken = default);
     }
 
     public class VoucherTypeService : IVoucherTypeService
@@ -27,41 +29,41 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _voucherTypeRepository = voucherTypeRepository;
         }
 
-        public IEnumerable<VoucherType> GetVoucherTypes()
+        public async Task<IEnumerable<VoucherType>> GetVoucherTypesAsync(CancellationToken cancellationToken = default)
         {
-            return _voucherTypeRepository.GetVoucherTypes();
+            return await _voucherTypeRepository.GetVoucherTypesAsync(cancellationToken);
         }
 
-        public VoucherType GetVoucherTypeById(long voucherTypeId)
+        public async Task<VoucherType> GetVoucherTypeByIdAsync(long voucherTypeId, CancellationToken cancellationToken = default)
         {
             if (voucherTypeId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherTypeId));
             }
 
-            return _voucherTypeRepository.GetVoucherTypeById(voucherTypeId);
+            return await _voucherTypeRepository.GetVoucherTypeByIdAsync(voucherTypeId, cancellationToken);
         }
 
-        public long CreateVoucherType(VoucherType voucherType)
+        public async Task<long> CreateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default)
         {
             ValidateVoucherTypeForSave(voucherType, requireVoucherTypeId: false);
-            return _voucherTypeRepository.CreateVoucherType(voucherType);
+            return await _voucherTypeRepository.CreateVoucherTypeAsync(voucherType, cancellationToken);
         }
 
-        public bool UpdateVoucherType(VoucherType voucherType)
+        public async Task<bool> UpdateVoucherTypeAsync(VoucherType voucherType, CancellationToken cancellationToken = default)
         {
             ValidateVoucherTypeForSave(voucherType, requireVoucherTypeId: true);
-            return _voucherTypeRepository.UpdateVoucherType(voucherType);
+            return await _voucherTypeRepository.UpdateVoucherTypeAsync(voucherType, cancellationToken);
         }
 
-        public bool DeleteVoucherType(long voucherTypeId)
+        public async Task<bool> DeleteVoucherTypeAsync(long voucherTypeId, CancellationToken cancellationToken = default)
         {
             if (voucherTypeId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherTypeId));
             }
 
-            return _voucherTypeRepository.DeleteVoucherType(voucherTypeId);
+            return await _voucherTypeRepository.DeleteVoucherTypeAsync(voucherTypeId, cancellationToken);
         }
 
         private static void ValidateVoucherTypeForSave(VoucherType voucherType, bool requireVoucherTypeId)

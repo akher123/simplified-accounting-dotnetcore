@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,15 +8,15 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface ICompanyService
     {
-        IEnumerable<Company> GetCompanies();
+        Task<IEnumerable<Company>> GetCompaniesAsync(CancellationToken cancellationToken = default);
 
-        Company GetCompanyById(long companyId);
+        Task<Company> GetCompanyByIdAsync(long companyId, CancellationToken cancellationToken = default);
 
-        long CreateCompany(Company company);
+        Task<long> CreateCompanyAsync(Company company, CancellationToken cancellationToken = default);
 
-        bool UpdateCompany(Company company);
+        Task<bool> UpdateCompanyAsync(Company company, CancellationToken cancellationToken = default);
 
-        bool DeleteCompany(long companyId);
+        Task<bool> DeleteCompanyAsync(long companyId, CancellationToken cancellationToken = default);
     }
 
     public class CompanyService : ICompanyService
@@ -25,41 +28,41 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _companyRepository = companyRepository;
         }
 
-        public IEnumerable<Company> GetCompanies()
+        public async Task<IEnumerable<Company>> GetCompaniesAsync(CancellationToken cancellationToken = default)
         {
-            return _companyRepository.GetCompanies();
+            return await _companyRepository.GetCompaniesAsync(cancellationToken);
         }
 
-        public Company GetCompanyById(long companyId)
+        public async Task<Company> GetCompanyByIdAsync(long companyId, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(companyId));
             }
 
-            return _companyRepository.GetCompanyById(companyId);
+            return await _companyRepository.GetCompanyByIdAsync(companyId, cancellationToken);
         }
 
-        public long CreateCompany(Company company)
+        public async Task<long> CreateCompanyAsync(Company company, CancellationToken cancellationToken = default)
         {
             ValidateCompanyForSave(company, requireCompanyId: false, isUpdate: false);
-            return _companyRepository.CreateCompany(company);
+            return await _companyRepository.CreateCompanyAsync(company, cancellationToken);
         }
 
-        public bool UpdateCompany(Company company)
+        public async Task<bool> UpdateCompanyAsync(Company company, CancellationToken cancellationToken = default)
         {
             ValidateCompanyForSave(company, requireCompanyId: true, isUpdate: true);
-            return _companyRepository.UpdateCompany(company);
+            return await _companyRepository.UpdateCompanyAsync(company, cancellationToken);
         }
 
-        public bool DeleteCompany(long companyId)
+        public async Task<bool> DeleteCompanyAsync(long companyId, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(companyId));
             }
 
-            return _companyRepository.DeleteCompany(companyId);
+            return await _companyRepository.DeleteCompanyAsync(companyId, cancellationToken);
         }
 
         private static void ValidateCompanyForSave(Company company, bool requireCompanyId, bool isUpdate)

@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -9,13 +11,13 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IVoucherTypePaymentModeRepository
     {
-        IEnumerable<VoucherTypePaymentModeListItem> GetVoucherTypePaymentModes(long companyId, long? voucherTypeId);
+        Task<IEnumerable<VoucherTypePaymentModeListItem>> GetVoucherTypePaymentModesAsync(long companyId, long? voucherTypeId, CancellationToken cancellationToken = default);
 
-        IEnumerable<long> GetMappedPaymentModeIds(long companyId, long voucherTypeId);
+        Task<IEnumerable<long>> GetMappedPaymentModeIdsAsync(long companyId, long voucherTypeId, CancellationToken cancellationToken = default);
 
-        bool SetMappedPaymentModes(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds);
+        Task<bool> SetMappedPaymentModesAsync(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucherTypePaymentMode(long voucherTypePaymentModeId);
+        Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default);
     }
 
     public class VoucherTypePaymentModeRepository : IVoucherTypePaymentModeRepository
@@ -27,35 +29,38 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<VoucherTypePaymentModeListItem> GetVoucherTypePaymentModes(long companyId, long? voucherTypeId)
+        public async Task<IEnumerable<VoucherTypePaymentModeListItem>> GetVoucherTypePaymentModesAsync(long companyId, long? voucherTypeId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<VoucherTypePaymentModeListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<VoucherTypePaymentModeListItem>(
                 VoucherTypePaymentModeStoredProcedures.GetVoucherTypePaymentModes,
                 new { CompanyId = companyId, VoucherTypeId = voucherTypeId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<long> GetMappedPaymentModeIds(long companyId, long voucherTypeId)
+        public async Task<IEnumerable<long>> GetMappedPaymentModeIdsAsync(long companyId, long voucherTypeId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<long>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<long>(
                 VoucherTypePaymentModeStoredProcedures.GetMappedPaymentModeIds,
                 new { CompanyId = companyId, VoucherTypeId = voucherTypeId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public bool SetMappedPaymentModes(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds)
+        public async Task<bool> SetMappedPaymentModesAsync(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds, CancellationToken cancellationToken = default)
         {
             var idList = paymentModeIds == null
                 ? string.Empty
                 : string.Join(",", paymentModeIds.Where(id => id > 0).Distinct());
 
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@VoucherTypeId", voucherTypeId);
             parameters.Add("@PaymentModeIds", idList);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherTypePaymentModeStoredProcedures.SetVoucherTypePaymentModes,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -63,13 +68,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeleteVoucherTypePaymentMode(long voucherTypePaymentModeId)
+        public async Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@VoucherTypePaymentModeId", voucherTypePaymentModeId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 VoucherTypePaymentModeStoredProcedures.DeleteVoucherTypePaymentMode,
                 parameters,
                 commandType: CommandType.StoredProcedure);

@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,9 +8,9 @@ namespace EchoLogyxErp.Accounting.Service.Services;
 
 public interface IRoleService
 {
-    IEnumerable<Role> GetRoles(bool includeInactive = false);
+    Task<IEnumerable<Role>> GetRolesAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-    Role GetRoleById(long roleId);
+    Task<Role> GetRoleByIdAsync(long roleId, CancellationToken cancellationToken = default);
 }
 
 public class RoleService : IRoleService
@@ -19,18 +22,18 @@ public class RoleService : IRoleService
         _roleRepository = roleRepository;
     }
 
-    public IEnumerable<Role> GetRoles(bool includeInactive = false)
+    public async Task<IEnumerable<Role>> GetRolesAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
     {
-        return _roleRepository.GetRoles(includeInactive);
+        return await _roleRepository.GetRolesAsync(includeInactive, cancellationToken);
     }
 
-    public Role GetRoleById(long roleId)
+    public async Task<Role> GetRoleByIdAsync(long roleId, CancellationToken cancellationToken = default)
     {
         if (roleId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(roleId));
         }
 
-        return _roleRepository.GetRoleById(roleId);
+        return await _roleRepository.GetRoleByIdAsync(roleId, cancellationToken);
     }
 }

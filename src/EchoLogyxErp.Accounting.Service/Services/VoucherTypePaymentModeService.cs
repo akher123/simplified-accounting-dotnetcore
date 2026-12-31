@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,13 +8,13 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IVoucherTypePaymentModeService
     {
-        IEnumerable<VoucherTypePaymentModeListItem> GetVoucherTypePaymentModes(long companyId, long? voucherTypeId);
+        Task<IEnumerable<VoucherTypePaymentModeListItem>> GetVoucherTypePaymentModesAsync(long companyId, long? voucherTypeId, CancellationToken cancellationToken = default);
 
-        IEnumerable<long> GetMappedPaymentModeIds(long companyId, long voucherTypeId);
+        Task<IEnumerable<long>> GetMappedPaymentModeIdsAsync(long companyId, long voucherTypeId, CancellationToken cancellationToken = default);
 
-        bool SetMappedPaymentModes(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds);
+        Task<bool> SetMappedPaymentModesAsync(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds, CancellationToken cancellationToken = default);
 
-        bool DeleteVoucherTypePaymentMode(long voucherTypePaymentModeId);
+        Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default);
     }
 
     public class VoucherTypePaymentModeService : IVoucherTypePaymentModeService
@@ -27,7 +30,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _paymentModeRepository = paymentModeRepository;
         }
 
-        public IEnumerable<VoucherTypePaymentModeListItem> GetVoucherTypePaymentModes(long companyId, long? voucherTypeId)
+        public async Task<IEnumerable<VoucherTypePaymentModeListItem>> GetVoucherTypePaymentModesAsync(long companyId, long? voucherTypeId, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -39,16 +42,16 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentOutOfRangeException(nameof(voucherTypeId));
             }
 
-            return _mappingRepository.GetVoucherTypePaymentModes(companyId, voucherTypeId);
+            return await _mappingRepository.GetVoucherTypePaymentModesAsync(companyId, voucherTypeId, cancellationToken);
         }
 
-        public IEnumerable<long> GetMappedPaymentModeIds(long companyId, long voucherTypeId)
+        public async Task<IEnumerable<long>> GetMappedPaymentModeIdsAsync(long companyId, long voucherTypeId, CancellationToken cancellationToken = default)
         {
             ValidateCompanyAndVoucherType(companyId, voucherTypeId);
-            return _mappingRepository.GetMappedPaymentModeIds(companyId, voucherTypeId);
+            return await _mappingRepository.GetMappedPaymentModeIdsAsync(companyId, voucherTypeId, cancellationToken);
         }
 
-        public bool SetMappedPaymentModes(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds)
+        public async Task<bool> SetMappedPaymentModesAsync(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds, CancellationToken cancellationToken = default)
         {
             ValidateCompanyAndVoucherType(companyId, voucherTypeId);
 
@@ -61,7 +64,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
                         continue;
                     }
 
-                    var mode = _paymentModeRepository.GetPaymentModeById(paymentModeId);
+                    var mode = await _paymentModeRepository.GetPaymentModeByIdAsync(paymentModeId, cancellationToken);
                     if (mode == null || mode.CompanyId != companyId)
                     {
                         throw new ArgumentException("One or more payment modes are invalid for the selected company.");
@@ -69,17 +72,17 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 }
             }
 
-            return _mappingRepository.SetMappedPaymentModes(companyId, voucherTypeId, paymentModeIds);
+            return await _mappingRepository.SetMappedPaymentModesAsync(companyId, voucherTypeId, paymentModeIds, cancellationToken);
         }
 
-        public bool DeleteVoucherTypePaymentMode(long voucherTypePaymentModeId)
+        public async Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default)
         {
             if (voucherTypePaymentModeId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherTypePaymentModeId));
             }
 
-            return _mappingRepository.DeleteVoucherTypePaymentMode(voucherTypePaymentModeId);
+            return await _mappingRepository.DeleteVoucherTypePaymentModeAsync(voucherTypePaymentModeId, cancellationToken);
         }
 
         private static void ValidateCompanyAndVoucherType(long companyId, long voucherTypeId)

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,15 +10,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface ICostCenterRepository
     {
-        IEnumerable<CostCenterListItem> GetCostCenters(long companyId);
+        Task<IEnumerable<CostCenterListItem>> GetCostCentersAsync(long companyId, CancellationToken cancellationToken = default);
 
-        CostCenter GetCostCenterById(long costCenterId);
+        Task<CostCenter> GetCostCenterByIdAsync(long costCenterId, CancellationToken cancellationToken = default);
 
-        long CreateCostCenter(CostCenter costCenter);
+        Task<long> CreateCostCenterAsync(CostCenter costCenter, CancellationToken cancellationToken = default);
 
-        bool UpdateCostCenter(CostCenter costCenter);
+        Task<bool> UpdateCostCenterAsync(CostCenter costCenter, CancellationToken cancellationToken = default);
 
-        bool DeleteCostCenter(long costCenterId);
+        Task<bool> DeleteCostCenterAsync(long costCenterId, CancellationToken cancellationToken = default);
     }
 
     public class CostCenterRepository : ICostCenterRepository
@@ -28,24 +30,27 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<CostCenterListItem> GetCostCenters(long companyId)
+        public async Task<IEnumerable<CostCenterListItem>> GetCostCentersAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<CostCenterListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<CostCenterListItem>(
                 CostCenterStoredProcedures.GetCostCenters,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public CostCenter GetCostCenterById(long costCenterId)
+        public async Task<CostCenter> GetCostCenterByIdAsync(long costCenterId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<CostCenter>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<CostCenter>(
                 CostCenterStoredProcedures.GetCostCenterById,
                 new { CostCenterId = costCenterId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreateCostCenter(CostCenter costCenter)
+        public async Task<long> CreateCostCenterAsync(CostCenter costCenter, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", costCenter.CompanyId);
             parameters.Add("@CostCenterGroupId", costCenter.CostCenterGroupId);
@@ -53,7 +58,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", costCenter.Remarks);
             parameters.Add("@CostCenterId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CostCenterStoredProcedures.CreateCostCenter,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -61,8 +66,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@CostCenterId");
         }
 
-        public bool UpdateCostCenter(CostCenter costCenter)
+        public async Task<bool> UpdateCostCenterAsync(CostCenter costCenter, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CostCenterId", costCenter.CostCenterId);
             parameters.Add("@CompanyId", costCenter.CompanyId);
@@ -71,7 +77,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", costCenter.Remarks);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CostCenterStoredProcedures.UpdateCostCenter,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -79,13 +85,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeleteCostCenter(long costCenterId)
+        public async Task<bool> DeleteCostCenterAsync(long costCenterId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CostCenterId", costCenterId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CostCenterStoredProcedures.DeleteCostCenter,
                 parameters,
                 commandType: CommandType.StoredProcedure);

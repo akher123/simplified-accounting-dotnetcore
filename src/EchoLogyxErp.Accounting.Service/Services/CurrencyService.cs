@@ -5,15 +5,15 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface ICurrencyService
     {
-        IEnumerable<Currency> GetCurrencies(long companyId);
+        Task<IEnumerable<Currency>> GetCurrenciesAsync(long companyId, CancellationToken cancellationToken = default);
 
-        Currency GetCurrencyById(long currencyId);
+        Task<Currency> GetCurrencyByIdAsync(long currencyId, CancellationToken cancellationToken = default);
 
-        long CreateCurrency(Currency currency);
+        Task<long> CreateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default);
 
-        bool UpdateCurrency(Currency currency);
+        Task<bool> UpdateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default);
 
-        bool DeleteCurrency(long currencyId);
+        Task<bool> DeleteCurrencyAsync(long currencyId, CancellationToken cancellationToken = default);
     }
 
     public class CurrencyService : ICurrencyService
@@ -25,46 +25,46 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _currencyRepository = currencyRepository;
         }
 
-        public IEnumerable<Currency> GetCurrencies(long companyId)
+        public async Task<IEnumerable<Currency>> GetCurrenciesAsync(long companyId, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(companyId));
             }
 
-            return _currencyRepository.GetCurrencies(companyId);
+            return await _currencyRepository.GetCurrenciesAsync(companyId, cancellationToken);
         }
 
-        public Currency GetCurrencyById(long currencyId)
+        public async Task<Currency> GetCurrencyByIdAsync(long currencyId, CancellationToken cancellationToken = default)
         {
             if (currencyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(currencyId));
             }
 
-            return _currencyRepository.GetCurrencyById(currencyId);
+            return await _currencyRepository.GetCurrencyByIdAsync(currencyId, cancellationToken);
         }
 
-        public long CreateCurrency(Currency currency)
+        public async Task<long> CreateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default)
         {
             ValidateCurrencyForSave(currency, requireCurrencyId: false);
-            return _currencyRepository.CreateCurrency(currency);
+            return await _currencyRepository.CreateCurrencyAsync(currency, cancellationToken);
         }
 
-        public bool UpdateCurrency(Currency currency)
+        public async Task<bool> UpdateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default)
         {
             ValidateCurrencyForSave(currency, requireCurrencyId: true);
-            return _currencyRepository.UpdateCurrency(currency);
+            return await _currencyRepository.UpdateCurrencyAsync(currency, cancellationToken);
         }
 
-        public bool DeleteCurrency(long currencyId)
+        public async Task<bool> DeleteCurrencyAsync(long currencyId, CancellationToken cancellationToken = default)
         {
             if (currencyId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(currencyId));
             }
 
-            return _currencyRepository.DeleteCurrency(currencyId);
+            return await _currencyRepository.DeleteCurrencyAsync(currencyId, cancellationToken);
         }
 
         private static void ValidateCurrencyForSave(Currency currency, bool requireCurrencyId)

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -9,9 +11,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IMaterialReceiveRepository
     {
-        string GetNextMRRNo(long companyId);
+        Task<string> GetNextMRRNoAsync(long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveListItem> GetMaterialReceives(
+        Task<IEnumerable<MaterialReceiveListItem>> GetMaterialReceivesAsync(
             long companyId,
             string searchMrrNo,
             string searchReceiveNo,
@@ -19,27 +21,28 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             string searchPoNo,
             int? supplierId,
             int pageNumber,
-            int pageSize);
+            int pageSize,
+            CancellationToken cancellationToken = default);
 
-        MaterialReceive GetMaterialReceiveById(long materialReceiveId, long companyId);
+        Task<MaterialReceive> GetMaterialReceiveByIdAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveDetailListItem> GetMaterialReceiveDetails(long materialReceiveId);
+        Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default);
 
-        IEnumerable<MaterialReceiveTempDetailListItem> GetMaterialReceiveTempDetails(long companyId, long userId);
+        Task<IEnumerable<MaterialReceiveTempDetailListItem>> GetMaterialReceiveTempDetailsAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void ClearMaterialReceiveTempDetails(long companyId, long userId);
+        Task ClearMaterialReceiveTempDetailsAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        void LoadMaterialReceiveTempFromMaterialReceive(long materialReceiveId, long companyId, long userId);
+        Task LoadMaterialReceiveTempFromMaterialReceiveAsync(long materialReceiveId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        MaterialReceiveTempSaveResult SaveMaterialReceiveTempDetail(MaterialReceiveTempDetail line);
+        Task<MaterialReceiveTempSaveResult> SaveMaterialReceiveTempDetailAsync(MaterialReceiveTempDetail line, CancellationToken cancellationToken = default);
 
-        bool DeleteMaterialReceiveTempDetail(long materialReceiveTempDetailId, long companyId, long userId);
+        Task<bool> DeleteMaterialReceiveTempDetailAsync(long materialReceiveTempDetailId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        MaterialReceiveSaveResult SaveMaterialReceive(MaterialReceive materialReceive, long userId);
+        Task<MaterialReceiveSaveResult> SaveMaterialReceiveAsync(MaterialReceive materialReceive, long userId, CancellationToken cancellationToken = default);
 
-        MaterialReceiveDeleteResult DeleteMaterialReceive(long materialReceiveId, long companyId);
+        Task<MaterialReceiveDeleteResult> DeleteMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
 
-        IEnumerable<ItemListItem> GetItems();
+        Task<IEnumerable<ItemListItem>> GetItemsAsync(CancellationToken cancellationToken = default);
     }
 
     public class MaterialReceiveRepository : IMaterialReceiveRepository
@@ -51,15 +54,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public string GetNextMRRNo(long companyId)
+        public async Task<string> GetNextMRRNoAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QuerySingle<string>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QuerySingleAsync<string>(
                 MaterialReceiveStoredProcedures.GetNextMRRNo,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<MaterialReceiveListItem> GetMaterialReceives(
+        public async Task<IEnumerable<MaterialReceiveListItem>> GetMaterialReceivesAsync(
             long companyId,
             string searchMrrNo,
             string searchReceiveNo,
@@ -67,9 +71,11 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             string searchPoNo,
             int? supplierId,
             int pageNumber,
-            int pageSize)
+            int pageSize,
+            CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<MaterialReceiveListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<MaterialReceiveListItem>(
                 MaterialReceiveStoredProcedures.GetMaterialReceives,
                 new
                 {
@@ -85,48 +91,54 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandType: CommandType.StoredProcedure);
         }
 
-        public MaterialReceive GetMaterialReceiveById(long materialReceiveId, long companyId)
+        public async Task<MaterialReceive> GetMaterialReceiveByIdAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<MaterialReceive>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<MaterialReceive>(
                 MaterialReceiveStoredProcedures.GetMaterialReceiveById,
                 new { MaterialReceiveId = materialReceiveId, CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<MaterialReceiveDetailListItem> GetMaterialReceiveDetails(long materialReceiveId)
+        public async Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<MaterialReceiveDetailListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<MaterialReceiveDetailListItem>(
                 MaterialReceiveStoredProcedures.GetMaterialReceiveDetails,
                 new { MaterialReceiveId = materialReceiveId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<MaterialReceiveTempDetailListItem> GetMaterialReceiveTempDetails(long companyId, long userId)
+        public async Task<IEnumerable<MaterialReceiveTempDetailListItem>> GetMaterialReceiveTempDetailsAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<MaterialReceiveTempDetailListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<MaterialReceiveTempDetailListItem>(
                 MaterialReceiveStoredProcedures.GetMaterialReceiveTempDetails,
                 new { CompanyId = companyId, UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public void ClearMaterialReceiveTempDetails(long companyId, long userId)
+        public async Task ClearMaterialReceiveTempDetailsAsync(long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            _dbContext.DbConnection.Execute(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.ClearMaterialReceiveTempDetails,
                 new { CompanyId = companyId, UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public void LoadMaterialReceiveTempFromMaterialReceive(long materialReceiveId, long companyId, long userId)
+        public async Task LoadMaterialReceiveTempFromMaterialReceiveAsync(long materialReceiveId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
-            _dbContext.DbConnection.Execute(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.LoadMaterialReceiveTempFromMaterialReceive,
                 new { MaterialReceiveId = materialReceiveId, CompanyId = companyId, UserId = userId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public MaterialReceiveTempSaveResult SaveMaterialReceiveTempDetail(MaterialReceiveTempDetail line)
+        public async Task<MaterialReceiveTempSaveResult> SaveMaterialReceiveTempDetailAsync(MaterialReceiveTempDetail line, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@MaterialReceiveTempDetailId", line.MaterialReceiveTempDetailId > 0 ? (long?)line.MaterialReceiveTempDetailId : null);
             parameters.Add("@CompanyId", line.CompanyId);
@@ -138,7 +150,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.SaveMaterialReceiveTempDetail,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -151,15 +163,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public bool DeleteMaterialReceiveTempDetail(long materialReceiveTempDetailId, long companyId, long userId)
+        public async Task<bool> DeleteMaterialReceiveTempDetailAsync(long materialReceiveTempDetailId, long companyId, long userId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@MaterialReceiveTempDetailId", materialReceiveTempDetailId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@UserId", userId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.DeleteMaterialReceiveTempDetail,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -167,8 +180,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public MaterialReceiveSaveResult SaveMaterialReceive(MaterialReceive materialReceive, long userId)
+        public async Task<MaterialReceiveSaveResult> SaveMaterialReceiveAsync(MaterialReceive materialReceive, long userId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@MaterialReceiveId", materialReceive.MaterialReceiveId > 0 ? (long?)materialReceive.MaterialReceiveId : null);
             parameters.Add("@CompanyId", materialReceive.CompanyId);
@@ -185,7 +199,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
             parameters.Add("@SavedMaterialReceiveId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.SaveMaterialReceive,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -198,15 +212,16 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public MaterialReceiveDeleteResult DeleteMaterialReceive(long materialReceiveId, long companyId)
+        public async Task<MaterialReceiveDeleteResult> DeleteMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@MaterialReceiveId", materialReceiveId);
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
             parameters.Add("@Message", dbType: DbType.String, size: 500, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 MaterialReceiveStoredProcedures.DeleteMaterialReceive,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -218,9 +233,10 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             };
         }
 
-        public IEnumerable<ItemListItem> GetItems()
+        public async Task<IEnumerable<ItemListItem>> GetItemsAsync(CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<ItemListItem>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<ItemListItem>(
                 ItemStoredProcedures.GetItems,
                 commandType: CommandType.StoredProcedure);
         }

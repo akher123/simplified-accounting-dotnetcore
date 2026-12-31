@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,15 +10,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface ICurrencyRepository
     {
-        IEnumerable<Currency> GetCurrencies(long companyId);
+        Task<IEnumerable<Currency>> GetCurrenciesAsync(long companyId, CancellationToken cancellationToken = default);
 
-        Currency GetCurrencyById(long currencyId);
+        Task<Currency> GetCurrencyByIdAsync(long currencyId, CancellationToken cancellationToken = default);
 
-        long CreateCurrency(Currency currency);
+        Task<long> CreateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default);
 
-        bool UpdateCurrency(Currency currency);
+        Task<bool> UpdateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default);
 
-        bool DeleteCurrency(long currencyId);
+        Task<bool> DeleteCurrencyAsync(long currencyId, CancellationToken cancellationToken = default);
     }
 
     public class CurrencyRepository : ICurrencyRepository
@@ -28,24 +30,27 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<Currency> GetCurrencies(long companyId)
+        public async Task<IEnumerable<Currency>> GetCurrenciesAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<Currency>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<Currency>(
                 CurrencyStoredProcedures.GetCurrencies,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Currency GetCurrencyById(long currencyId)
+        public async Task<Currency> GetCurrencyByIdAsync(long currencyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<Currency>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<Currency>(
                 CurrencyStoredProcedures.GetCurrencyById,
                 new { CurrencyId = currencyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreateCurrency(Currency currency)
+        public async Task<long> CreateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", currency.CompanyId);
             parameters.Add("@CurrencyCode", currency.CurrencyCode);
@@ -54,7 +59,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", currency.Remarks);
             parameters.Add("@CurrencyId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CurrencyStoredProcedures.CreateCurrency,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -62,8 +67,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@CurrencyId");
         }
 
-        public bool UpdateCurrency(Currency currency)
+        public async Task<bool> UpdateCurrencyAsync(Currency currency, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CurrencyId", currency.CurrencyId);
             parameters.Add("@CompanyId", currency.CompanyId);
@@ -73,7 +79,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", currency.Remarks);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CurrencyStoredProcedures.UpdateCurrency,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -81,13 +87,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeleteCurrency(long currencyId)
+        public async Task<bool> DeleteCurrencyAsync(long currencyId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CurrencyId", currencyId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 CurrencyStoredProcedures.DeleteCurrency,
                 parameters,
                 commandType: CommandType.StoredProcedure);

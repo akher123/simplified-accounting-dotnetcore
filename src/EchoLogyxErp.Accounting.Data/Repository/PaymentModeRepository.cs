@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,15 +10,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface IPaymentModeRepository
     {
-        IEnumerable<PaymentMode> GetPaymentModes(long companyId);
+        Task<IEnumerable<PaymentMode>> GetPaymentModesAsync(long companyId, CancellationToken cancellationToken = default);
 
-        PaymentMode GetPaymentModeById(long paymentModeId);
+        Task<PaymentMode> GetPaymentModeByIdAsync(long paymentModeId, CancellationToken cancellationToken = default);
 
-        long CreatePaymentMode(PaymentMode paymentMode);
+        Task<long> CreatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default);
 
-        bool UpdatePaymentMode(PaymentMode paymentMode);
+        Task<bool> UpdatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default);
 
-        bool DeletePaymentMode(long paymentModeId);
+        Task<bool> DeletePaymentModeAsync(long paymentModeId, CancellationToken cancellationToken = default);
     }
 
     public class PaymentModeRepository : IPaymentModeRepository
@@ -28,24 +30,27 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<PaymentMode> GetPaymentModes(long companyId)
+        public async Task<IEnumerable<PaymentMode>> GetPaymentModesAsync(long companyId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<PaymentMode>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<PaymentMode>(
                 PaymentModeStoredProcedures.GetPaymentModes,
                 new { CompanyId = companyId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public PaymentMode GetPaymentModeById(long paymentModeId)
+        public async Task<PaymentMode> GetPaymentModeByIdAsync(long paymentModeId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<PaymentMode>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<PaymentMode>(
                 PaymentModeStoredProcedures.GetPaymentModeById,
                 new { PaymentModeId = paymentModeId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public long CreatePaymentMode(PaymentMode paymentMode)
+        public async Task<long> CreatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", paymentMode.CompanyId);
             parameters.Add("@ModeName", paymentMode.ModeName);
@@ -54,7 +59,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", paymentMode.Remarks);
             parameters.Add("@PaymentModeId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 PaymentModeStoredProcedures.CreatePaymentMode,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -62,8 +67,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<long>("@PaymentModeId");
         }
 
-        public bool UpdatePaymentMode(PaymentMode paymentMode)
+        public async Task<bool> UpdatePaymentModeAsync(PaymentMode paymentMode, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@PaymentModeId", paymentMode.PaymentModeId);
             parameters.Add("@CompanyId", paymentMode.CompanyId);
@@ -73,7 +79,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Remarks", paymentMode.Remarks);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 PaymentModeStoredProcedures.UpdatePaymentMode,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -81,13 +87,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeletePaymentMode(long paymentModeId)
+        public async Task<bool> DeletePaymentModeAsync(long paymentModeId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@PaymentModeId", paymentModeId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 PaymentModeStoredProcedures.DeletePaymentMode,
                 parameters,
                 commandType: CommandType.StoredProcedure);

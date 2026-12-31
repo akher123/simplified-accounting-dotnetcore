@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Entities;
 using EchoLogyxErp.Accounting.Data.Repository;
 
@@ -5,15 +8,15 @@ namespace EchoLogyxErp.Accounting.Service.Services;
 
 public interface ICostCenterGroupService
 {
-    IEnumerable<CostCenterGroup> GetCostCenterGroups(long companyId);
+    Task<IEnumerable<CostCenterGroup>> GetCostCenterGroupsAsync(long companyId, CancellationToken cancellationToken = default);
 
-    CostCenterGroup GetCostCenterGroupById(long costCenterGroupId);
+    Task<CostCenterGroup> GetCostCenterGroupByIdAsync(long costCenterGroupId, CancellationToken cancellationToken = default);
 
-    long CreateCostCenterGroup(CostCenterGroup group);
+    Task<long> CreateCostCenterGroupAsync(CostCenterGroup group, CancellationToken cancellationToken = default);
 
-    bool UpdateCostCenterGroup(CostCenterGroup group);
+    Task<bool> UpdateCostCenterGroupAsync(CostCenterGroup group, CancellationToken cancellationToken = default);
 
-    bool DeleteCostCenterGroup(long costCenterGroupId);
+    Task<bool> DeleteCostCenterGroupAsync(long costCenterGroupId, CancellationToken cancellationToken = default);
 }
 
 public class CostCenterGroupService : ICostCenterGroupService
@@ -25,46 +28,46 @@ public class CostCenterGroupService : ICostCenterGroupService
         _costCenterGroupRepository = costCenterGroupRepository;
     }
 
-    public IEnumerable<CostCenterGroup> GetCostCenterGroups(long companyId)
+    public async Task<IEnumerable<CostCenterGroup>> GetCostCenterGroupsAsync(long companyId, CancellationToken cancellationToken = default)
     {
         if (companyId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(companyId));
         }
 
-        return _costCenterGroupRepository.GetCostCenterGroups(companyId);
+        return await _costCenterGroupRepository.GetCostCenterGroupsAsync(companyId, cancellationToken);
     }
 
-    public CostCenterGroup GetCostCenterGroupById(long costCenterGroupId)
+    public async Task<CostCenterGroup> GetCostCenterGroupByIdAsync(long costCenterGroupId, CancellationToken cancellationToken = default)
     {
         if (costCenterGroupId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(costCenterGroupId));
         }
 
-        return _costCenterGroupRepository.GetCostCenterGroupById(costCenterGroupId);
+        return await _costCenterGroupRepository.GetCostCenterGroupByIdAsync(costCenterGroupId, cancellationToken);
     }
 
-    public long CreateCostCenterGroup(CostCenterGroup group)
+    public async Task<long> CreateCostCenterGroupAsync(CostCenterGroup group, CancellationToken cancellationToken = default)
     {
         ValidateGroupForSave(group, requireId: false);
-        return _costCenterGroupRepository.CreateCostCenterGroup(group);
+        return await _costCenterGroupRepository.CreateCostCenterGroupAsync(group, cancellationToken);
     }
 
-    public bool UpdateCostCenterGroup(CostCenterGroup group)
+    public async Task<bool> UpdateCostCenterGroupAsync(CostCenterGroup group, CancellationToken cancellationToken = default)
     {
         ValidateGroupForSave(group, requireId: true);
-        return _costCenterGroupRepository.UpdateCostCenterGroup(group);
+        return await _costCenterGroupRepository.UpdateCostCenterGroupAsync(group, cancellationToken);
     }
 
-    public bool DeleteCostCenterGroup(long costCenterGroupId)
+    public async Task<bool> DeleteCostCenterGroupAsync(long costCenterGroupId, CancellationToken cancellationToken = default)
     {
         if (costCenterGroupId <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(costCenterGroupId));
         }
 
-        return _costCenterGroupRepository.DeleteCostCenterGroup(costCenterGroupId);
+        return await _costCenterGroupRepository.DeleteCostCenterGroupAsync(costCenterGroupId, cancellationToken);
     }
 
     private static void ValidateGroupForSave(CostCenterGroup group, bool requireId)

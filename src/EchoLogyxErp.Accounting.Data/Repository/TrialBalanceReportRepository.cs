@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Shared.Models;
@@ -9,7 +11,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface ITrialBalanceReportRepository
     {
-        IEnumerable<TrialBalanceReportRow> GetTrialBalanceReport(long companyId, long userId, DateTime fromDate, DateTime toDate);
+        Task<IEnumerable<TrialBalanceReportRow>> GetTrialBalanceReportAsync(long companyId, long userId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default);
     }
 
     public sealed class TrialBalanceReportRepository : ITrialBalanceReportRepository
@@ -21,9 +23,10 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<TrialBalanceReportRow> GetTrialBalanceReport(long companyId, long userId, DateTime fromDate, DateTime toDate)
+        public async Task<IEnumerable<TrialBalanceReportRow>> GetTrialBalanceReportAsync(long companyId, long userId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<TrialBalanceReportRow>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<TrialBalanceReportRow>(
                 ReportStoredProcedures.GetTrialBalanceReport,
                 new
                 {

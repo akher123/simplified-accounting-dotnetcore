@@ -1,5 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Data;
+using System.Threading;
+using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
@@ -8,17 +10,17 @@ namespace EchoLogyxErp.Accounting.Data.Repository
 {
     public interface ISupplierRepository
     {
-        IEnumerable<Supplier> GetSuppliers(bool includeInactive = false);
+        Task<IEnumerable<Supplier>> GetSuppliersAsync(bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        IEnumerable<Supplier> GetSuppliersForCompany(long companyId, bool includeInactive = false);
+        Task<IEnumerable<Supplier>> GetSuppliersForCompanyAsync(long companyId, bool includeInactive = false, CancellationToken cancellationToken = default);
 
-        Supplier GetSupplierById(int supplierId);
+        Task<Supplier> GetSupplierByIdAsync(int supplierId, CancellationToken cancellationToken = default);
 
-        int CreateSupplier(Supplier supplier, long companyId);
+        Task<int> CreateSupplierAsync(Supplier supplier, long companyId, CancellationToken cancellationToken = default);
 
-        bool UpdateSupplier(Supplier supplier);
+        Task<bool> UpdateSupplierAsync(Supplier supplier, CancellationToken cancellationToken = default);
 
-        bool DeleteSupplier(int supplierId);
+        Task<bool> DeleteSupplierAsync(int supplierId, CancellationToken cancellationToken = default);
     }
 
     public class SupplierRepository : ISupplierRepository
@@ -30,32 +32,36 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             _dbContext = dbContext;
         }
 
-        public IEnumerable<Supplier> GetSuppliers(bool includeInactive = false)
+        public async Task<IEnumerable<Supplier>> GetSuppliersAsync(bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<Supplier>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<Supplier>(
                 SupplierStoredProcedures.GetSuppliers,
                 new { IncludeInactive = includeInactive },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public IEnumerable<Supplier> GetSuppliersForCompany(long companyId, bool includeInactive = false)
+        public async Task<IEnumerable<Supplier>> GetSuppliersForCompanyAsync(long companyId, bool includeInactive = false, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.Query<Supplier>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryAsync<Supplier>(
                 SupplierStoredProcedures.GetSuppliersForCompany,
                 new { CompanyId = companyId, IncludeInactive = includeInactive },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public Supplier GetSupplierById(int supplierId)
+        public async Task<Supplier> GetSupplierByIdAsync(int supplierId, CancellationToken cancellationToken = default)
         {
-            return _dbContext.DbConnection.QueryFirstOrDefault<Supplier>(
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            return await connection.QueryFirstOrDefaultAsync<Supplier>(
                 SupplierStoredProcedures.GetSupplierById,
                 new { SupplierID = supplierId },
                 commandType: CommandType.StoredProcedure);
         }
 
-        public int CreateSupplier(Supplier supplier, long companyId)
+        public async Task<int> CreateSupplierAsync(Supplier supplier, long companyId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@CompanyId", companyId);
             parameters.Add("@SupplierName", supplier.SupplierName);
@@ -68,7 +74,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@SupplierID", dbType: DbType.Int32, direction: ParameterDirection.Output);
             parameters.Add("@PayableAccountId", dbType: DbType.Int64, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 SupplierStoredProcedures.CreateSupplier,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -82,8 +88,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<int>("@SupplierID");
         }
 
-        public bool UpdateSupplier(Supplier supplier)
+        public async Task<bool> UpdateSupplierAsync(Supplier supplier, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@SupplierID", supplier.SupplierID);
             parameters.Add("@SupplierName", supplier.SupplierName);
@@ -95,7 +102,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             parameters.Add("@Country", supplier.Country);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 SupplierStoredProcedures.UpdateSupplier,
                 parameters,
                 commandType: CommandType.StoredProcedure);
@@ -103,13 +110,14 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             return parameters.Get<bool>("@Success");
         }
 
-        public bool DeleteSupplier(int supplierId)
+        public async Task<bool> DeleteSupplierAsync(int supplierId, CancellationToken cancellationToken = default)
         {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
             var parameters = new DynamicParameters();
             parameters.Add("@SupplierID", supplierId);
             parameters.Add("@Success", dbType: DbType.Boolean, direction: ParameterDirection.Output);
 
-            _dbContext.DbConnection.Execute(
+            await connection.ExecuteAsync(
                 SupplierStoredProcedures.DeleteSupplier,
                 parameters,
                 commandType: CommandType.StoredProcedure);

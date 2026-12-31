@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EchoLogyxErp.Accounting.Data.Repository;
 using EchoLogyxErp.Accounting.Shared.Models;
 
@@ -5,24 +9,26 @@ namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IReportService
     {
-        IReadOnlyList<VoucherReportRow> GetVoucherReport(long companyId, long voucherId);
+        Task<IReadOnlyList<VoucherReportRow>> GetVoucherReportAsync(long companyId, long voucherId, CancellationToken cancellationToken = default);
 
-        IReadOnlyList<LedgerReportRow> GetGeneralLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate);
+        Task<IReadOnlyList<LedgerReportRow>> GetGeneralLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default);
 
-        IReadOnlyList<SupplierLedgerReportRow> GetSupplierLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate);
+        Task<IReadOnlyList<SupplierLedgerReportRow>> GetSupplierLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default);
 
-        IReadOnlyList<PaymentRegisterReportRow> GetPaymentRegisterReport(
+        Task<IReadOnlyList<PaymentRegisterReportRow>> GetPaymentRegisterReportAsync(
             long companyId,
             long userId,
             DateTime? fromDate,
             DateTime? toDate,
-            string voucherStatus = "Approved");
+            string voucherStatus = "Approved",
+            CancellationToken cancellationToken = default);
 
-        IReadOnlyList<ApAgingReportRow> GetApAgingReport(
+        Task<IReadOnlyList<ApAgingReportRow>> GetApAgingReportAsync(
             long companyId,
             long userId,
             DateTime asOfDate,
-            int? supplierId = null);
+            int? supplierId = null,
+            CancellationToken cancellationToken = default);
     }
 
     public sealed class ReportService : IReportService
@@ -34,7 +40,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             _repository = repository;
         }
 
-        public IReadOnlyList<VoucherReportRow> GetVoucherReport(long companyId, long voucherId)
+        public async Task<IReadOnlyList<VoucherReportRow>> GetVoucherReportAsync(long companyId, long voucherId, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -46,10 +52,11 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentOutOfRangeException(nameof(voucherId));
             }
 
-            return new List<VoucherReportRow>(_repository.GetVoucherReport(companyId, voucherId));
+            var rows = await _repository.GetVoucherReportAsync(companyId, voucherId, cancellationToken);
+            return new List<VoucherReportRow>(rows);
         }
 
-        public IReadOnlyList<LedgerReportRow> GetGeneralLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate)
+        public async Task<IReadOnlyList<LedgerReportRow>> GetGeneralLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -71,10 +78,11 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("From date cannot be after to date.");
             }
 
-            return new List<LedgerReportRow>(_repository.GetGeneralLedgerReport(companyId, userId, accountId, fromDate, toDate));
+            var rows = await _repository.GetGeneralLedgerReportAsync(companyId, userId, accountId, fromDate, toDate, cancellationToken);
+            return new List<LedgerReportRow>(rows);
         }
 
-        public IReadOnlyList<SupplierLedgerReportRow> GetSupplierLedgerReport(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate)
+        public async Task<IReadOnlyList<SupplierLedgerReportRow>> GetSupplierLedgerReportAsync(long companyId, long userId, long accountId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -96,15 +104,17 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("From date cannot be after to date.");
             }
 
-            return new List<SupplierLedgerReportRow>(_repository.GetSupplierLedgerReport(companyId, userId, accountId, fromDate, toDate));
+            var rows = await _repository.GetSupplierLedgerReportAsync(companyId, userId, accountId, fromDate, toDate, cancellationToken);
+            return new List<SupplierLedgerReportRow>(rows);
         }
 
-        public IReadOnlyList<PaymentRegisterReportRow> GetPaymentRegisterReport(
+        public async Task<IReadOnlyList<PaymentRegisterReportRow>> GetPaymentRegisterReportAsync(
             long companyId,
             long userId,
             DateTime? fromDate,
             DateTime? toDate,
-            string voucherStatus = "Approved")
+            string voucherStatus = "Approved",
+            CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -121,19 +131,22 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("From date cannot be after to date.");
             }
 
-            return new List<PaymentRegisterReportRow>(_repository.GetPaymentRegisterReport(
+            var rows = await _repository.GetPaymentRegisterReportAsync(
                 companyId,
                 userId,
                 fromDate,
                 toDate,
-                voucherStatus));
+                voucherStatus,
+                cancellationToken);
+            return new List<PaymentRegisterReportRow>(rows);
         }
 
-        public IReadOnlyList<ApAgingReportRow> GetApAgingReport(
+        public async Task<IReadOnlyList<ApAgingReportRow>> GetApAgingReportAsync(
             long companyId,
             long userId,
             DateTime asOfDate,
-            int? supplierId = null)
+            int? supplierId = null,
+            CancellationToken cancellationToken = default)
         {
             if (companyId <= 0)
             {
@@ -145,7 +158,8 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentOutOfRangeException(nameof(userId));
             }
 
-            return new List<ApAgingReportRow>(_repository.GetApAgingReport(companyId, userId, asOfDate, supplierId));
+            var rows = await _repository.GetApAgingReportAsync(companyId, userId, asOfDate, supplierId, cancellationToken);
+            return new List<ApAgingReportRow>(rows);
         }
     }
 }
