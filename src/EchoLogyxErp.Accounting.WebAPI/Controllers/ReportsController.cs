@@ -1,13 +1,8 @@
-﻿using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Common;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Reports;
+﻿using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Reports;
 using EchoLogyxErp.Accounting.WebAPI.Reporting;
-using Microsoft.AspNetCore.Mvc;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-[ApiController]
 [Route(EchologyxRoutePrefix.Reports)]
 public class ReportsController : BaseApiController<ReportsController>
 {
@@ -15,21 +10,15 @@ public class ReportsController : BaseApiController<ReportsController>
     private readonly ITrialBalanceReportService trialBalanceReportService;
     private readonly IRdlcReportRenderer rdlcReportRenderer;
 
-    public ReportsController(
-        IReportService reportService,
-        ITrialBalanceReportService trialBalanceReportService,
-        IRdlcReportRenderer rdlcReportRenderer)
+    public ReportsController(IReportService reportService,ITrialBalanceReportService trialBalanceReportService,IRdlcReportRenderer rdlcReportRenderer)
     {
         this.reportService = reportService;
         this.trialBalanceReportService = trialBalanceReportService;
         this.rdlcReportRenderer = rdlcReportRenderer;
     }
 
-    [HttpGet("trial-balance")]
-    public async Task<IActionResult> GetTrialBalance(
-        [FromQuery] DateRangeReportRequest request,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("get-trial-balance-report")]
+    public async Task<IActionResult> GetTrialBalance([FromQuery] DateRangeReportRequest request,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await trialBalanceReportService.GetTrialBalanceReportAsync(
             LoggedInUser.CompanyId,
@@ -42,11 +31,8 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.TrialBalance, rows, export, fileStem, cancellationToken);
     }
 
-    [HttpGet("general-ledger")]
-    public async Task<IActionResult> GetGeneralLedger(
-        [FromQuery] GeneralLedgerReportRequest request,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("get-general-ledger-report")]
+    public async Task<IActionResult> GetGeneralLedger([FromQuery] GeneralLedgerReportRequest request,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await reportService.GetGeneralLedgerReportAsync(
             LoggedInUser.CompanyId,
@@ -60,11 +46,8 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.GeneralLedger, rows, export, fileStem, cancellationToken);
     }
 
-    [HttpGet("supplier-ledger")]
-    public async Task<IActionResult> GetSupplierLedger(
-        [FromQuery] GeneralLedgerReportRequest request,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("get-supplier-ledger-report")]
+    public async Task<IActionResult> GetSupplierLedger([FromQuery] GeneralLedgerReportRequest request,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await reportService.GetSupplierLedgerReportAsync(
             LoggedInUser.CompanyId,
@@ -78,11 +61,8 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.SupplierLedger, rows, export, fileStem, cancellationToken);
     }
 
-    [HttpGet("payment-register")]
-    public async Task<IActionResult> GetPaymentRegister(
-        [FromQuery] PaymentRegisterReportRequest request,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("get-payment-register")]
+    public async Task<IActionResult> GetPaymentRegister([FromQuery] PaymentRegisterReportRequest request,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await reportService.GetPaymentRegisterReportAsync(
             LoggedInUser.CompanyId,
@@ -96,11 +76,8 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.PaymentRegister, rows, export, fileStem, cancellationToken);
     }
 
-    [HttpGet("ap-aging")]
-    public async Task<IActionResult> GetApAging(
-        [FromQuery] ApAgingReportRequest request,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("account-payable-aging-report")]
+    public async Task<IActionResult> GetApAging([FromQuery] ApAgingReportRequest request,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await reportService.GetApAgingReportAsync(
             LoggedInUser.CompanyId,
@@ -113,11 +90,8 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.ApAging, rows, export, fileStem, cancellationToken);
     }
 
-    [HttpGet("voucher/{voucherId:long}")]
-    public async Task<IActionResult> GetVoucherReport(
-        long voucherId,
-        [FromQuery] ReportExportQuery export,
-        CancellationToken cancellationToken)
+    [HttpGet("get-voucher-report/{voucherId:long}")]
+    public async Task<IActionResult> GetVoucherReport(long voucherId,[FromQuery] ReportExportQuery export,CancellationToken cancellationToken)
     {
         var rows = await reportService.GetVoucherReportAsync(
             LoggedInUser.CompanyId,
@@ -128,12 +102,7 @@ public class ReportsController : BaseApiController<ReportsController>
         return await RenderFileAsync(ReportCatalog.Voucher, rows, export, fileStem, cancellationToken);
     }
 
-    private async Task<IActionResult> RenderFileAsync(
-        ReportDefinition definition,
-        System.Collections.IEnumerable rows,
-        ReportExportQuery export,
-        string fileStem,
-        CancellationToken cancellationToken)
+    private async Task<IActionResult> RenderFileAsync(ReportDefinition definition,System.Collections.IEnumerable rows,ReportExportQuery export,string fileStem,CancellationToken cancellationToken)
     {
         if (!ReportExportFormatParser.TryParse(export?.Format, out ReportExportFormat format))
         {

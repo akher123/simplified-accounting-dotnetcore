@@ -1,11 +1,8 @@
-﻿using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Configuration;
+﻿using EchoLogyxErp.Accounting.WebAPI.Configuration;
 using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Auth;
 using EchoLogyxErp.Accounting.WebAPI.Models.Responses;
 using EchoLogyxErp.Accounting.WebAPI.Security;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
@@ -19,10 +16,7 @@ public class AuthController : ControllerBase
     private readonly IJwtTokenService jwtTokenService;
     private readonly JwtSettings jwtSettings;
 
-    public AuthController(
-        IAuthService authService,
-        IJwtTokenService jwtTokenService,
-        IOptions<JwtSettings> jwtOptions)
+    public AuthController(IAuthService authService,IJwtTokenService jwtTokenService,IOptions<JwtSettings> jwtOptions)
     {
         this.authService = authService;
         this.jwtTokenService = jwtTokenService;
@@ -30,14 +24,9 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public async Task<ActionResult<ResponseMessage<LoginResponse>>> Login(
-        [FromBody] LoginRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<ActionResult<ResponseMessage<LoginResponse>>> LoginAsync([FromBody] LoginRequest request,CancellationToken cancellationToken = default)
     {
-        AuthResult authResult = await authService.TryLoginAsync(
-            request.UserName,
-            request.Password,
-            cancellationToken);
+        AuthResult authResult = await authService.TryLoginAsync(request.UserName, request.Password,cancellationToken);
 
         if (!authResult.Success)
         {

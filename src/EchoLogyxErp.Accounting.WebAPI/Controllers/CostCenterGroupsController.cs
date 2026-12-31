@@ -1,9 +1,3 @@
-using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
-
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [ApiController]
@@ -17,8 +11,8 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         this.costCenterGroupService = costCenterGroupService;
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<CostCenterGroup>>>> GetList(CancellationToken cancellationToken)
+    [HttpGet("get-cost-center-groups")]
+    public async Task<ActionResult<ResponseMessage<List<CostCenterGroup>>>> GetCostCenterGroupsAsync(CancellationToken cancellationToken)
     {
         var groups = await costCenterGroupService.GetCostCenterGroupsAsync(LoggedInUser.CompanyId, cancellationToken);
         var list = groups.ToList();
@@ -29,17 +23,15 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         });
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<CostCenterGroup>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-cost-center-group-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<CostCenterGroup>>> GetCostCenterGroupByIdAsync(long id, CancellationToken cancellationToken)
     {
         CostCenterGroup group = await costCenterGroupService.GetCostCenterGroupByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<CostCenterGroup> { Result = group });
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ResponseMessage<long>>> Create(
-        [FromBody] CostCenterGroupSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("create-cost-center-group")]
+    public async Task<ActionResult<ResponseMessage<long>>> CreateCostCenterGroupAsync([FromBody] CostCenterGroupSaveRequest request,CancellationToken cancellationToken)
     {
         var group = new CostCenterGroup
         {
@@ -52,11 +44,8 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        long id,
-        [FromBody] CostCenterGroupSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-cost-center-group/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterGroupAsync(long id,[FromBody] CostCenterGroupSaveRequest request,CancellationToken cancellationToken)
     {
         var group = new CostCenterGroup
         {
@@ -75,8 +64,8 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
+    [HttpDelete("delete-cost-center-group/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterGroupAsync(long id, CancellationToken cancellationToken)
     {
         bool deleted = await costCenterGroupService.DeleteCostCenterGroupAsync(id, cancellationToken);
         if (!deleted)

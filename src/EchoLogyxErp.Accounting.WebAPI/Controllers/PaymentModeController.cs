@@ -1,12 +1,5 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
+﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
-
-[ApiController]
 [Route(EchologyxRoutePrefix.PaymentModes)]
 public class PaymentModeController : BaseApiController<PaymentModeController>
 {
@@ -17,40 +10,30 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         this.paymentModeService = paymentModeService;
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<PaymentMode>>>> GetList(CancellationToken cancellationToken)
+    [HttpGet("get-payment-modes")]
+    public async Task<ActionResult<ResponseMessage<List<PaymentMode>>>> GetPaymentModesAsync(CancellationToken cancellationToken)
     {
         var modes = await paymentModeService.GetPaymentModesAsync(LoggedInUser.CompanyId, cancellationToken);
-        var list = modes.ToList();
-        return Ok(new ResponseMessage<List<PaymentMode>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<PaymentMode>>{ Result = modes.ToList()});
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<PaymentMode>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-payment-mode-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<PaymentMode>>> GetPaymentModeByIdAsync(long id, CancellationToken cancellationToken)
     {
         PaymentMode mode = await paymentModeService.GetPaymentModeByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<PaymentMode> { Result = mode });
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ResponseMessage<long>>> Create(
-        [FromBody] PaymentModeSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("create-payment-mode")]
+    public async Task<ActionResult<ResponseMessage<long>>> CreatePaymentModeAsync([FromBody] PaymentModeSaveRequest request,CancellationToken cancellationToken)
     {
         var mode = MapPaymentMode(request);
         long id = await paymentModeService.CreatePaymentModeAsync(mode, cancellationToken);
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        long id,
-        [FromBody] PaymentModeSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-payment-mode/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdatePaymentModeAsync(long id,[FromBody] PaymentModeSaveRequest request,CancellationToken cancellationToken)
     {
         var mode = MapPaymentMode(request);
         mode.PaymentModeId = id;
@@ -64,8 +47,8 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
+    [HttpDelete("delete-payment-mode/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeletePaymentModeAsync(long id, CancellationToken cancellationToken)
     {
         bool deleted = await paymentModeService.DeletePaymentModeAsync(id, cancellationToken);
         if (!deleted)

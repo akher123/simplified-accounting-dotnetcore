@@ -1,9 +1,5 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.Shared.Models;
+﻿using EchoLogyxErp.Accounting.Shared.Models;
 using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Vouchers;
-using Microsoft.AspNetCore.Mvc;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
@@ -18,17 +14,15 @@ public class VouchersController : BaseApiController<VouchersController>
         this.voucherPostingService = voucherPostingService;
     }
 
-    [HttpGet("next-post-no")]
-    public async Task<ActionResult<ResponseMessage<string>>> GetNextPostNo(CancellationToken cancellationToken)
+    [HttpGet("next-voucher-no")]
+    public async Task<ActionResult<ResponseMessage<string>>> GetNextPostNoAsync(CancellationToken cancellationToken)
     {
         string postNo = await voucherPostingService.GetNextPostNoAsync(LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<string> { Result = postNo });
     }
 
-    [HttpGet("search")]
-    public async Task<ActionResult<ResponseMessage<List<VoucherListItem>>>> Search(
-        [FromQuery] SearchVouchersRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("search-vouchers")]
+    public async Task<ActionResult<ResponseMessage<List<VoucherListItem>>>> SearchVouchersAsync([FromQuery] SearchVouchersRequest request,CancellationToken cancellationToken)
     {
         var rows = await voucherPostingService.SearchVouchersAsync(
             LoggedInUser.CompanyId,
@@ -49,30 +43,25 @@ public class VouchersController : BaseApiController<VouchersController>
         });
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<Voucher>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-voucher-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<Voucher>>> GetVoucherAsync(long id, CancellationToken cancellationToken)
     {
         Voucher voucher = await voucherPostingService.GetVoucherAsync(id, cancellationToken);
         return Ok(new ResponseMessage<Voucher> { Result = voucher });
     }
 
-    [HttpGet("{id:long}/lines")]
-    public async Task<ActionResult<ResponseMessage<List<VoucherLineListItem>>>> GetLines(
-        long id,
-        CancellationToken cancellationToken)
+    [HttpGet("get-voucher-lines/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<List<VoucherLineListItem>>>> GetVoucherLinesAsync(long id,CancellationToken cancellationToken)
     {
         var lines = await voucherPostingService.GetVoucherLinesAsync(id, cancellationToken);
-        var list = lines.ToList();
         return Ok(new ResponseMessage<List<VoucherLineListItem>>
         {
-            Result = list,
-            Total = list.Count,
+            Result = lines.ToList()
         });
     }
 
     [HttpGet("temp-lines")]
-    public async Task<ActionResult<ResponseMessage<List<VoucherTempLineListItem>>>> GetTempLines(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<List<VoucherTempLineListItem>>>> GetTempLinesAsync(CancellationToken cancellationToken)
     {
         var lines = await voucherPostingService.GetTempLinesAsync(
             LoggedInUser.CompanyId,
@@ -83,13 +72,11 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<List<VoucherTempLineListItem>>
         {
             Result = list,
-            Total = list.Count,
         });
     }
 
-    [HttpGet("temp-balance")]
-    public async Task<ActionResult<ResponseMessage<VoucherTempBalance>>> GetTempBalance(
-        CancellationToken cancellationToken)
+    [HttpGet("get-voucher-temp-balance")]
+    public async Task<ActionResult<ResponseMessage<VoucherTempBalance>>> GetTempBalanceAsync(CancellationToken cancellationToken)
     {
         VoucherTempBalance balance = await voucherPostingService.GetTempBalanceAsync(
             LoggedInUser.CompanyId,
@@ -99,10 +86,8 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<VoucherTempBalance> { Result = balance });
     }
 
-    [HttpGet("pending-bills")]
-    public async Task<ActionResult<ResponseMessage<List<PendingBillListItem>>>> GetPendingBills(
-        [FromQuery] PendingBillsRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("get-pending-bills")]
+    public async Task<ActionResult<ResponseMessage<List<PendingBillListItem>>>> GetPendingBillsAsync([FromQuery] PendingBillsRequest request,CancellationToken cancellationToken)
     {
         var rows = await voucherPostingService.GetPendingBillsAsync(
             LoggedInUser.CompanyId,
@@ -119,10 +104,8 @@ public class VouchersController : BaseApiController<VouchersController>
         });
     }
 
-    [HttpPost("temp-lines")]
-    public async Task<ActionResult<ResponseMessage<long>>> SaveTempLine(
-        [FromBody] SaveVoucherTempLineRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("save-temp-voucher-lines")]
+    public async Task<ActionResult<ResponseMessage<long>>> SaveTempLine([FromBody] SaveVoucherTempLineRequest request,CancellationToken cancellationToken)
     {
         var line = new VoucherTempLine
         {
@@ -143,41 +126,29 @@ public class VouchersController : BaseApiController<VouchersController>
             BillKey = request.BillKey,
         };
 
-        long lineId = await voucherPostingService.SaveTempLineAsync(
-            line,
-            request.VoucherTypeCode,
-            cancellationToken);
+        long lineId = await voucherPostingService.SaveTempLineAsync( line,request.VoucherTypeCode,cancellationToken);
 
         return Ok(new ResponseMessage<long> { Result = lineId });
     }
 
-    [HttpDelete("temp-lines/{tempLineId:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> DeleteTempLine(
-        long tempLineId,
-        CancellationToken cancellationToken)
+    [HttpDelete("delete-voucher-temp-lines/{tempLineId:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteTempLineAsync(long tempLineId,CancellationToken cancellationToken)
     {
-        bool deleted = await voucherPostingService.DeleteTempLineAsync(
-            tempLineId,
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        bool deleted = await voucherPostingService.DeleteTempLineAsync(tempLineId,LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<bool> { Result = deleted });
     }
 
     [HttpPost("clear-temp-lines")]
-    public async Task<ActionResult<ResponseMessage<bool>>> ClearTempLines(CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<bool>>> ClearTempLinesAsync(CancellationToken cancellationToken)
     {
-        await voucherPostingService.ClearTempLinesAsync(
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        await voucherPostingService.ClearTempLinesAsync(LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("{id:long}/begin-edit")]
-    public async Task<ActionResult<ResponseMessage<bool>>> BeginEdit(long id, CancellationToken cancellationToken)
+    [HttpPost("begin-edit-voucher/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> BeginEditVoucherAsync(long id, CancellationToken cancellationToken)
     {
         await voucherPostingService.BeginEditVoucherAsync(
             id,
@@ -188,10 +159,8 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("save")]
-    public async Task<ActionResult<ResponseMessage<long>>> Save(
-        [FromBody] SaveVoucherRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("save-voucher")]
+    public async Task<ActionResult<ResponseMessage<long>>> Save([FromBody] SaveVoucherRequest request,CancellationToken cancellationToken)
     {
         var voucher = new Voucher
         {
@@ -216,11 +185,10 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<long> { Result = savedId });
     }
 
-    [HttpPost("{id:long}/approve")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Approve(long id, CancellationToken cancellationToken)
+    [HttpPost("approve-voucher/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> ApproveVoucherAsync(long id, CancellationToken cancellationToken)
     {
-        await voucherPostingService.ApproveVoucherAsync(
-            id,
+        await voucherPostingService.ApproveVoucherAsync(id,
             LoggedInUser.CompanyId,
             LoggedInUser.UserId,
             cancellationToken);
@@ -228,11 +196,8 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("{id:long}/reject")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Reject(
-        long id,
-        [FromBody] RejectVoucherRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("reject-voucher/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> Reject(long id,[FromBody] RejectVoucherRequest request,CancellationToken cancellationToken)
     {
         await voucherPostingService.RejectVoucherAsync(
             id,
@@ -244,7 +209,7 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:long}")]
+    [HttpDelete("delete-voucher/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
     {
         bool deleted = await voucherPostingService.DeleteVoucherAsync(id, LoggedInUser.CompanyId, cancellationToken);

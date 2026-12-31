@@ -1,10 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
-
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [ApiController]
 [Route(EchologyxRoutePrefix.CostCenters)]
@@ -17,8 +11,8 @@ public class CostCentersController : BaseApiController<CostCentersController>
         this.costCenterService = costCenterService;
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<CostCenterListItem>>>> GetList(CancellationToken cancellationToken)
+    [HttpGet("get-cost-ceters")]
+    public async Task<ActionResult<ResponseMessage<List<CostCenterListItem>>>> GetCostCentersAsync(CancellationToken cancellationToken)
     {
         var items = await costCenterService.GetCostCentersAsync(LoggedInUser.CompanyId, cancellationToken);
         var list = items.ToList();
@@ -29,28 +23,23 @@ public class CostCentersController : BaseApiController<CostCentersController>
         });
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<CostCenter>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-cost-center-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<CostCenter>>> GetCostCenterByIdAsync(long id, CancellationToken cancellationToken)
     {
         CostCenter costCenter = await costCenterService.GetCostCenterByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<CostCenter> { Result = costCenter });
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ResponseMessage<long>>> Create(
-        [FromBody] CostCenterSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("create-cost-center")]
+    public async Task<ActionResult<ResponseMessage<long>>> CreateCostCenterAsync([FromBody] CostCenterSaveRequest request,CancellationToken cancellationToken)
     {
         var costCenter = MapCostCenter(request);
         long id = await costCenterService.CreateCostCenterAsync(costCenter, cancellationToken);
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        long id,
-        [FromBody] CostCenterSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-cost-center/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterAsync(long id,[FromBody] CostCenterSaveRequest request,CancellationToken cancellationToken)
     {
         var costCenter = MapCostCenter(request);
         costCenter.CostCenterId = id;
@@ -64,8 +53,8 @@ public class CostCentersController : BaseApiController<CostCentersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
+    [HttpDelete("delete-cost-center/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterAsync(long id, CancellationToken cancellationToken)
     {
         bool deleted = await costCenterService.DeleteCostCenterAsync(id, cancellationToken);
         if (!deleted)

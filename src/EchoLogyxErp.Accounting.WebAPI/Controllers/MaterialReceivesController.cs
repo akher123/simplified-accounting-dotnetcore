@@ -1,8 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MaterialReceives;
-using Microsoft.AspNetCore.Mvc;
+﻿using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MaterialReceives;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
@@ -17,17 +13,15 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         this.materialReceiveService = materialReceiveService;
     }
 
-    [HttpGet("next-mrr-no")]
-    public async Task<ActionResult<ResponseMessage<string>>> GetNextMrrNo(CancellationToken cancellationToken)
+    [HttpGet("get-next-mrr-no")]
+    public async Task<ActionResult<ResponseMessage<string>>> GetNextMRRNoAsync(CancellationToken cancellationToken)
     {
         string mrrNo = await materialReceiveService.GetNextMRRNoAsync(LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<string> { Result = mrrNo });
     }
 
-    [HttpGet("search")]
-    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveListItem>>>> Search(
-        [FromQuery] SearchMaterialReceivesRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("search-meterial-received")]
+    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveListItem>>>> SearchMaterialReceivesAsync([FromQuery] SearchMaterialReceivesRequest request,CancellationToken cancellationToken)
     {
         var rows = await materialReceiveService.SearchMaterialReceivesAsync(
             LoggedInUser.CompanyId,
@@ -48,88 +42,55 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         });
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<MaterialReceive>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-material-receives-by-id{id:long}")]
+    public async Task<ActionResult<ResponseMessage<MaterialReceive>>> GetMaterialReceiveAsync(long id, CancellationToken cancellationToken)
     {
-        MaterialReceive receive = await materialReceiveService.GetMaterialReceiveAsync(
-            id,
-            LoggedInUser.CompanyId,
-            cancellationToken);
+        MaterialReceive receive = await materialReceiveService.GetMaterialReceiveAsync(id,LoggedInUser.CompanyId,cancellationToken);
 
         return Ok(new ResponseMessage<MaterialReceive> { Result = receive });
     }
 
-    [HttpGet("{id:long}/details")]
-    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveDetailListItem>>>> GetDetails(
-        long id,
-        CancellationToken cancellationToken)
+    [HttpGet("get-mrr-details-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveDetailListItem>>>> GetMaterialReceiveDetailsAsync(long id,CancellationToken cancellationToken)
     {
         var details = await materialReceiveService.GetMaterialReceiveDetailsAsync(id, cancellationToken);
-        var list = details.ToList();
-        return Ok(new ResponseMessage<List<MaterialReceiveDetailListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+
+        return Ok(new ResponseMessage<List<MaterialReceiveDetailListItem>>{Result = details.ToList()});
     }
 
-    [HttpGet("inventory-accounts")]
-    public async Task<ActionResult<ResponseMessage<List<AccountListItem>>>> GetInventoryAccounts(
-        CancellationToken cancellationToken)
+    [HttpGet("get-inventory-accounts")]
+    public async Task<ActionResult<ResponseMessage<List<AccountListItem>>>> GetInventoryAccountsAsync(CancellationToken cancellationToken)
     {
         var accounts = await materialReceiveService.GetInventoryAccountsAsync(LoggedInUser.CompanyId, cancellationToken);
-        var list = accounts.ToList();
-        return Ok(new ResponseMessage<List<AccountListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+
+        return Ok(new ResponseMessage<List<AccountListItem>>{Result = accounts.ToList() });
     }
 
-    [HttpGet("items")]
-    public async Task<ActionResult<ResponseMessage<List<ItemListItem>>>> GetItems(CancellationToken cancellationToken)
+    [HttpGet("get-items")]
+    public async Task<ActionResult<ResponseMessage<List<ItemListItem>>>> GetItemsAsync(CancellationToken cancellationToken)
     {
         var items = await materialReceiveService.GetItemsAsync(cancellationToken);
-        var list = items.ToList();
-        return Ok(new ResponseMessage<List<ItemListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<ItemListItem>>{Result = items.ToList()});
     }
 
-    [HttpGet("temp-lines")]
-    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveTempDetailListItem>>>> GetTempLines(
-        CancellationToken cancellationToken)
+    [HttpGet("get-mrr-temp-lines")]
+    public async Task<ActionResult<ResponseMessage<List<MaterialReceiveTempDetailListItem>>>> GetTempLinesAsync(CancellationToken cancellationToken)
     {
-        var lines = await materialReceiveService.GetTempLinesAsync(
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        var lines = await materialReceiveService.GetTempLinesAsync(LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
-        var list = lines.ToList();
-        return Ok(new ResponseMessage<List<MaterialReceiveTempDetailListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<MaterialReceiveTempDetailListItem>>{Result = lines.ToList()});
     }
 
     [HttpGet("temp-line-total")]
-    public async Task<ActionResult<ResponseMessage<decimal>>> GetTempLineTotal(CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<decimal>>> GetTempLineTotalAsync(CancellationToken cancellationToken)
     {
-        decimal total = await materialReceiveService.GetTempLineTotalAsync(
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        decimal total = await materialReceiveService.GetTempLineTotalAsync(LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<decimal> { Result = total });
     }
 
-    [HttpPost("temp-lines")]
-    public async Task<ActionResult<ResponseMessage<bool>>> SaveTempLine(
-        [FromBody] SaveMaterialReceiveTempLineRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("save-temp-lines")]
+    public async Task<ActionResult<ResponseMessage<bool>>> SaveTempLineAsync([FromBody] SaveMaterialReceiveTempLineRequest request,CancellationToken cancellationToken)
     {
         var line = new MaterialReceiveTempDetail
         {
@@ -145,10 +106,8 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("temp-lines/{tempLineId:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> DeleteTempLine(
-        long tempLineId,
-        CancellationToken cancellationToken)
+    [HttpDelete("delete-mrr-temp-lines/{tempLineId:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteTempLineAsync(long tempLineId,CancellationToken cancellationToken)
     {
         bool deleted = await materialReceiveService.DeleteTempLineAsync(
             tempLineId,
@@ -159,33 +118,24 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = deleted });
     }
 
-    [HttpPost("clear-temp-lines")]
-    public async Task<ActionResult<ResponseMessage<bool>>> ClearTempLines(CancellationToken cancellationToken)
+    [HttpPost("clear-mrr-temp-lines")]
+    public async Task<ActionResult<ResponseMessage<bool>>> ClearTempLinesAsync(CancellationToken cancellationToken)
     {
-        await materialReceiveService.ClearTempLinesAsync(
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        await materialReceiveService.ClearTempLinesAsync(LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("{id:long}/begin-edit")]
-    public async Task<ActionResult<ResponseMessage<bool>>> BeginEdit(long id, CancellationToken cancellationToken)
+    [HttpPost("begin-edit/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> BeginEditMaterialReceiveAsync(long id, CancellationToken cancellationToken)
     {
-        await materialReceiveService.BeginEditMaterialReceiveAsync(
-            id,
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        await materialReceiveService.BeginEditMaterialReceiveAsync( id,LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("save")]
-    public async Task<ActionResult<ResponseMessage<long>>> Save(
-        [FromBody] SaveMaterialReceiveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("save-meterial-receive", Name = "MaterialReceives_Save")]
+    public async Task<ActionResult<ResponseMessage<long>>> SaveMaterialReceiveAsync([FromBody] SaveMaterialReceiveRequest request,CancellationToken cancellationToken)
     {
         var materialReceive = new MaterialReceive
         {
@@ -202,15 +152,12 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
             Remarks = request.Remarks?.Trim(),
         };
 
-        long savedId = await materialReceiveService.SaveMaterialReceiveAsync(
-            materialReceive,
-            LoggedInUser.UserId,
-            cancellationToken);
+        long savedId = await materialReceiveService.SaveMaterialReceiveAsync(materialReceive,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<long> { Result = savedId });
     }
 
-    [HttpDelete("{id:long}")]
+    [HttpDelete("delete-meterial-receive/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
     {
         await materialReceiveService.DeleteMaterialReceiveAsync(id, LoggedInUser.CompanyId, cancellationToken);

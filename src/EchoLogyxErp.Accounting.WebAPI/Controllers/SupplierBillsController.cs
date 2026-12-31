@@ -1,8 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.SupplierBills;
-using Microsoft.AspNetCore.Mvc;
+﻿using EchoLogyxErp.Accounting.WebAPI.Models.Requests.SupplierBills;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
@@ -17,17 +13,15 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         this.supplierBillService = supplierBillService;
     }
 
-    [HttpGet("next-bill-no")]
-    public async Task<ActionResult<ResponseMessage<string>>> GetNextBillNo(CancellationToken cancellationToken)
+    [HttpGet("get-next-bill-no")]
+    public async Task<ActionResult<ResponseMessage<string>>> GetNextSupplierBillNoAsync(CancellationToken cancellationToken)
     {
         string billNo = await supplierBillService.GetNextSupplierBillNoAsync(LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<string> { Result = billNo });
     }
 
-    [HttpGet("search")]
-    public async Task<ActionResult<ResponseMessage<List<SupplierBillListItem>>>> Search(
-        [FromQuery] SearchSupplierBillsRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("search-supplier-bills")]
+    public async Task<ActionResult<ResponseMessage<List<SupplierBillListItem>>>> SearchSupplierBillsAsync([FromQuery] SearchSupplierBillsRequest request,CancellationToken cancellationToken)
     {
         var rows = await supplierBillService.SearchSupplierBillsAsync(
             LoggedInUser.CompanyId,
@@ -39,39 +33,25 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
             request.PageSize,
             cancellationToken);
 
-        var list = rows.ToList();
-        return Ok(new ResponseMessage<List<SupplierBillListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<SupplierBillListItem>>{ Result = rows.ToList()});
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<SupplierBill>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-supplier-bill-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<SupplierBill>>> GetSupplierBillAsync(long id, CancellationToken cancellationToken)
     {
         SupplierBill bill = await supplierBillService.GetSupplierBillAsync(id, LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<SupplierBill> { Result = bill });
     }
 
-    [HttpGet("{id:long}/details")]
-    public async Task<ActionResult<ResponseMessage<List<SupplierBillDetailListItem>>>> GetDetails(
-        long id,
-        CancellationToken cancellationToken)
+    [HttpGet("get-supplier-bill-details-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<List<SupplierBillDetailListItem>>>> GetSupplierBillDetailsAsync(long id,CancellationToken cancellationToken)
     {
         var details = await supplierBillService.GetSupplierBillDetailsAsync(id, cancellationToken);
-        var list = details.ToList();
-        return Ok(new ResponseMessage<List<SupplierBillDetailListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<SupplierBillDetailListItem>>{Result = details.ToList()});
     }
 
-    [HttpGet("billable-material-receives")]
-    public async Task<ActionResult<ResponseMessage<List<BillableMaterialReceiveListItem>>>> GetBillableMaterialReceives(
-        [FromQuery] BillableMaterialReceivesRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("get-billable-material-receives")]
+    public async Task<ActionResult<ResponseMessage<List<BillableMaterialReceiveListItem>>>> GetBillableMaterialReceivesAsync([FromQuery] BillableMaterialReceivesRequest request,CancellationToken cancellationToken)
     {
         var rows = await supplierBillService.GetBillableMaterialReceivesAsync(
             LoggedInUser.CompanyId,
@@ -81,32 +61,22 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
             request.ReceiveDateTo,
             cancellationToken);
 
-        var list = rows.ToList();
-        return Ok(new ResponseMessage<List<BillableMaterialReceiveListItem>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+        return Ok(new ResponseMessage<List<BillableMaterialReceiveListItem>>{Result = rows.ToList() });
     }
 
-    [HttpGet("{id:long}/journal-preview")]
-    public async Task<ActionResult<ResponseMessage<List<SupplierBillJournalPreviewLine>>>> GetJournalPreview(
-        long id,
-        CancellationToken cancellationToken)
+    [HttpGet("get-journal-preview/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<List<SupplierBillJournalPreviewLine>>>> GetJournalPreviewAsync(long id,CancellationToken cancellationToken)
     {
         var lines = await supplierBillService.GetJournalPreviewAsync(id, LoggedInUser.CompanyId, cancellationToken);
-        var list = lines.ToList();
+
         return Ok(new ResponseMessage<List<SupplierBillJournalPreviewLine>>
         {
-            Result = list,
-            Total = list.Count,
+            Result = lines.ToList(),
         });
     }
 
-    [HttpPost("save-draft")]
-    public async Task<ActionResult<ResponseMessage<long>>> SaveDraft(
-        [FromBody] SaveSupplierBillDraftRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("save-draft-bill")]
+    public async Task<ActionResult<ResponseMessage<long>>> SaveDraftAsync([FromBody] SaveSupplierBillDraftRequest request,CancellationToken cancellationToken)
     {
         long id = await supplierBillService.SaveDraftAsync(
             request.SupplierBillId,
@@ -121,30 +91,23 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPost("{id:long}/submit")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Submit(long id, CancellationToken cancellationToken)
+    [HttpPost("supplier-bill-submit/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> SubmitAsync(long id, CancellationToken cancellationToken)
     {
         await supplierBillService.SubmitAsync(id, LoggedInUser.CompanyId, LoggedInUser.UserId, cancellationToken);
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("{id:long}/accept")]
-    public async Task<ActionResult<ResponseMessage<string>>> Accept(long id, CancellationToken cancellationToken)
+    [HttpPost("accept-supplier-bill/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<string>>> AcceptAsync(long id, CancellationToken cancellationToken)
     {
-        string message = await supplierBillService.AcceptAsync(
-            id,
-            LoggedInUser.CompanyId,
-            LoggedInUser.UserId,
-            cancellationToken);
+        string message = await supplierBillService.AcceptAsync(id,LoggedInUser.CompanyId,LoggedInUser.UserId,cancellationToken);
 
         return Ok(new ResponseMessage<string> { Result = message });
     }
 
-    [HttpPost("{id:long}/reject")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Reject(
-        long id,
-        [FromBody] SupplierBillReasonRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("reject-supplier-bill/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> RejectAsync(long id,[FromBody] SupplierBillReasonRequest request,CancellationToken cancellationToken)
     {
         await supplierBillService.RejectAsync(
             id,
@@ -156,11 +119,8 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("{id:long}/return-for-correction")]
-    public async Task<ActionResult<ResponseMessage<bool>>> ReturnForCorrection(
-        long id,
-        [FromBody] SupplierBillReasonRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("return-for-correction-bill/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> ReturnForCorrection(long id,[FromBody] SupplierBillReasonRequest request, CancellationToken cancellationToken)
     {
         await supplierBillService.ReturnForCorrectionAsync(
             id,

@@ -1,9 +1,3 @@
-using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
-
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [ApiController]
@@ -19,45 +13,33 @@ public class UsersController : BaseApiController<UsersController>
         this.roleService = roleService;
     }
 
-    [HttpGet("roles")]
-    public async Task<ActionResult<ResponseMessage<List<Role>>>> GetRoles(
-        [FromQuery] ListMasterDataRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("get-roles")]
+    public async Task<ActionResult<ResponseMessage<List<Role>>>> GetRolesAsync([FromQuery] ListMasterDataRequest request,CancellationToken cancellationToken)
     {
         var roles = await roleService.GetRolesAsync(request.IncludeInactive, cancellationToken);
-        var list = roles.ToList();
         return Ok(new ResponseMessage<List<Role>>
         {
-            Result = list,
-            Total = list.Count,
+            Result = roles.ToList()
         });
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<AppUser>>>> GetUsers(
-        [FromQuery] ListMasterDataRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("get-users")]
+    public async Task<ActionResult<ResponseMessage<List<AppUser>>>> GetUsersAsync([FromQuery] ListMasterDataRequest request,CancellationToken cancellationToken)
     {
         var users = await userService.GetUsersAsync(request.IncludeInactive, cancellationToken);
-        var list = users.ToList();
-        return Ok(new ResponseMessage<List<AppUser>>
-        {
-            Result = list,
-            Total = list.Count,
-        });
+
+        return Ok(new ResponseMessage<List<AppUser>>{Result = users.ToList()});
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<AppUser>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("{id:long}", Name = "Users_GetById")]
+    public async Task<ActionResult<ResponseMessage<AppUser>>> GetUserByIdAsync(long id, CancellationToken cancellationToken)
     {
         AppUser user = await userService.GetUserByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<AppUser> { Result = user });
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ResponseMessage<long>>> Create(
-        [FromBody] CreateUserRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("create-user")]
+    public async Task<ActionResult<ResponseMessage<long>>> CreateUserAsync([FromBody] CreateUserRequest request,CancellationToken cancellationToken)
     {
         long companyId = request.CompanyId > 0 ? request.CompanyId : LoggedInUser.CompanyId;
 
@@ -76,11 +58,8 @@ public class UsersController : BaseApiController<UsersController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        long id,
-        [FromBody] UpdateUserRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-user/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateUserAsync(long id,[FromBody] UpdateUserRequest request,CancellationToken cancellationToken)
     {
         var user = new AppUser
         {

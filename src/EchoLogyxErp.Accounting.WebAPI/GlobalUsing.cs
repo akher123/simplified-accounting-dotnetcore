@@ -2,3 +2,9 @@
 global using EchoLogyxErp.Accounting.Service;
 global using EchoLogyxErp.Accounting.WebAPI;
 global using EchoLogyxErp.Accounting.WebAPI.Providers;
+global using EchoLogyxErp.Accounting.Data.Entities;
+global using EchoLogyxErp.Accounting.Service.Services;
+global using EchoLogyxErp.Accounting.Shared;
+global using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Common;
+global using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
+global using Microsoft.AspNetCore.Mvc;

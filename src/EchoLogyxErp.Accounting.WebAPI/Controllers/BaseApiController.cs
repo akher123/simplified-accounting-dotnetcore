@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Authorize]
+[ApiController]
 public abstract class BaseApiController<T> : ControllerBase
 {
     public ILoggedInUser LoggedInUser

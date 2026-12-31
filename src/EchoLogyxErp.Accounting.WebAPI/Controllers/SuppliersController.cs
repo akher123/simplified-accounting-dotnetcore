@@ -1,10 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
-
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [ApiController]
 [Route(EchologyxRoutePrefix.Suppliers)]
@@ -17,46 +11,34 @@ public class SuppliersController : BaseApiController<SuppliersController>
         this.supplierService = supplierService;
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<Supplier>>>> GetSuppliers(
-        [FromQuery] ListMasterDataRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet("get-suppliers")]
+    public async Task<ActionResult<ResponseMessage<List<Supplier>>>> GetSuppliersForCompanyAsync([FromQuery] ListMasterDataRequest request,CancellationToken cancellationToken)
     {
-        var suppliers = await supplierService.GetSuppliersForCompanyAsync(
-            LoggedInUser.CompanyId,
-            request.IncludeInactive,
-            cancellationToken);
+        var suppliers = await supplierService.GetSuppliersForCompanyAsync(LoggedInUser.CompanyId,request.IncludeInactive,cancellationToken);
 
-        var list = suppliers.ToList();
         return Ok(new ResponseMessage<List<Supplier>>
         {
-            Result = list,
-            Total = list.Count,
+            Result = suppliers.ToList(),
         });
     }
 
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<ResponseMessage<Supplier>>> GetById(int id, CancellationToken cancellationToken)
+    [HttpGet("get-supplier-by-id/{id:int}")]
+    public async Task<ActionResult<ResponseMessage<Supplier>>> GetSupplierByIdAsync(int id, CancellationToken cancellationToken)
     {
         Supplier supplier = await supplierService.GetSupplierByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<Supplier> { Result = supplier });
     }
 
-    [HttpPost]
-    public async Task<ActionResult<ResponseMessage<int>>> Create(
-        [FromBody] SupplierSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPost("create-supplier")]
+    public async Task<ActionResult<ResponseMessage<int>>> CreateSupplierAsync([FromBody] SupplierSaveRequest request,CancellationToken cancellationToken)
     {
         Supplier supplier = MapSupplier(request);
         int id = await supplierService.CreateSupplierAsync(supplier, LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<int> { Result = id });
     }
 
-    [HttpPut("{id:int}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        int id,
-        [FromBody] SupplierSaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-suppliyer/{id:int}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateSupplierAsync(int id,[FromBody] SupplierSaveRequest request,CancellationToken cancellationToken)
     {
         Supplier supplier = MapSupplier(request);
         supplier.SupplierID = id;
@@ -70,8 +52,8 @@ public class SuppliersController : BaseApiController<SuppliersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:int}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(int id, CancellationToken cancellationToken)
+    [HttpDelete("delete-supplier/{id:int}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteSupplierAsync(int id, CancellationToken cancellationToken)
     {
         bool deleted = await supplierService.DeleteSupplierAsync(id, cancellationToken);
         if (!deleted)

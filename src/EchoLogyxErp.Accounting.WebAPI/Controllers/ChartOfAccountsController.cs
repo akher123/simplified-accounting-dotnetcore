@@ -19,8 +19,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
     }
 
     [HttpGet("tree")]
-    public async Task<ActionResult<ResponseMessage<IReadOnlyList<ChartOfAccountTreeNode>>>> GetTree(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<IReadOnlyList<ChartOfAccountTreeNode>>>> GetTreeAsync(CancellationToken cancellationToken)
     {
         var tree = await chartOfAccountService.GetChartOfAccountAsync(LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<IReadOnlyList<ChartOfAccountTreeNode>>
@@ -31,8 +30,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
     }
 
     [HttpGet("gl-accounts")]
-    public async Task<ActionResult<ResponseMessage<IReadOnlyList<AccountListItem>>>> GetGlAccounts(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<IReadOnlyList<AccountListItem>>>> GetGlAccountsAsync(CancellationToken cancellationToken)
     {
         var accounts = await chartOfAccountService.GetGlAccountsAsync(LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<IReadOnlyList<AccountListItem>>
@@ -43,9 +41,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
     }
 
     [HttpGet("gl-accounts-by-main")]
-    public async Task<ActionResult<ResponseMessage<IReadOnlyList<AccountListItem>>>> GetGlAccountsByMain(
-        [FromQuery] GlAccountsQueryRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<IReadOnlyList<AccountListItem>>>> GetGlAccountsByMainAsync([FromQuery] GlAccountsQueryRequest request,CancellationToken cancellationToken)
     {
         var accounts = await chartOfAccountService.GetGlAccountsByAccountMainAsync(
             LoggedInUser.CompanyId,
@@ -60,26 +56,24 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
         });
     }
 
+    [HttpPost("create")]
     [HttpPost]
-    public async Task<ActionResult<ResponseMessage<bool>>> Create(
-        [FromBody] ChartOfAccountSaveRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<bool>>> CreateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
         await chartOfAccountService.SaveChartOfAccountAsync(MapCommand(request), cancellationToken);
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [HttpPut("update")]
     [HttpPut]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        [FromBody] ChartOfAccountSaveRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
         await chartOfAccountService.UpdateChartOfAccountAsync(MapCommand(request), cancellationToken);
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{accountId:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(long accountId, CancellationToken cancellationToken)
+    [HttpDelete("delete/{accountId:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteAsync(long accountId, CancellationToken cancellationToken)
     {
         await chartOfAccountService.DeleteGlAccountAsync(LoggedInUser.CompanyId, accountId, cancellationToken);
         return Ok(new ResponseMessage<bool> { Result = true });

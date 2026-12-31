@@ -1,10 +1,3 @@
-using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Service.Services;
-using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Common;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
-using Microsoft.AspNetCore.Mvc;
-
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [ApiController]
@@ -18,10 +11,8 @@ public class CompanyController : BaseApiController<CompanyController>
         this.companyService = companyService;
     }
 
-    [HttpGet("list")]
-    public async Task<ActionResult<ResponseMessage<List<Company>>>> GetCompanies(
-        [FromQuery] PagedSearchRequest request,
-        CancellationToken cancellationToken = default)
+    [HttpGet("get-companies")]
+    public async Task<ActionResult<ResponseMessage<List<Company>>>> GetCompaniesAsync( [FromQuery] PagedSearchRequest request,CancellationToken cancellationToken = default)
     {
         IEnumerable<Company> result = await companyService.GetCompaniesAsync(cancellationToken);
         var query = result.AsEnumerable();
@@ -46,17 +37,16 @@ public class CompanyController : BaseApiController<CompanyController>
         });
     }
 
-    [HttpGet("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<Company>>> GetById(long id, CancellationToken cancellationToken)
+    [HttpGet("get-company-by-id/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<Company>>> GetByIdAsync(long id, CancellationToken cancellationToken)
     {
         Company company = await companyService.GetCompanyByIdAsync(id, cancellationToken);
         return Ok(new ResponseMessage<Company> { Result = company });
     }
 
+    [HttpPost("create-comapany")]
     [HttpPost]
-    public async Task<ActionResult<ResponseMessage<long>>> Create(
-        [FromBody] CompanySaveRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<ResponseMessage<long>>> CreateAsync( [FromBody] CompanySaveRequest request,CancellationToken cancellationToken)
     {
         var company = MapCompany(request);
         company.CreatedBy = LoggedInUser.UserId;
@@ -65,11 +55,8 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
-    [HttpPut("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Update(
-        long id,
-        [FromBody] CompanySaveRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("update-company/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> UpdateCompanyAsync(long id,[FromBody] CompanySaveRequest request,CancellationToken cancellationToken)
     {
         var company = MapCompany(request);
         company.CompanyId = id;
@@ -84,8 +71,8 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpDelete("{id:long}")]
-    public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
+    [HttpDelete("delete-company/{id:long}")]
+    public async Task<ActionResult<ResponseMessage<bool>>> DeleteCompanyAsync(long id, CancellationToken cancellationToken)
     {
         bool deleted = await companyService.DeleteCompanyAsync(id, cancellationToken);
         if (!deleted)

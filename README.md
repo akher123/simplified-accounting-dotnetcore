@@ -6,6 +6,7 @@ ASP.NET Core **Web API** for the Simplified Accounting module (supplier bills, v
 
 - [API phase-by-phase development](docs/API-PHASE-BY-PHASE-DEVELOPMENT.md) — migration phases and exit criteria
 - [API smoke checklist](docs/API-SMOKE-CHECKLIST.md) — manual and scripted verification
+- [API endpoints](docs/API-ENDPOINTS.md) — routes and Swagger operation names
 
 ## Prerequisites
 
@@ -68,7 +69,7 @@ With the API running:
 
 ## API route prefix
 
-All endpoints are under **`/api/accounting/`** (for example `GET /api/accounting/supplier-bills/search`). See Swagger for the full list.
+All endpoints are under **`/api/accounting/`** (for example `GET /api/accounting/supplier-bills/search`). Master-data creates use **`POST …/create`** and updates **`PUT …/{id}/update`**; legacy root POST/PUT routes still work. See [API endpoints](docs/API-ENDPOINTS.md) and Swagger for the full list.
 
 ## Solution layout
 
