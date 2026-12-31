@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Security\" />
-    <Folder Include="Services\" />
+    <ProjectReference Include="..\EchoLogyxErp.Accounting.Data\EchoLogyxErp.Accounting.Data.csproj" />
+    <ProjectReference Include="..\EchoLogyxErp.Accounting.Shared\EchoLogyxErp.Accounting.Shared.csproj" />
   </ItemGroup>
 
 </Project>

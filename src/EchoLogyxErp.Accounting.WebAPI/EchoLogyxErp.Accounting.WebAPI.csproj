@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
@@ -8,6 +8,16 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EchoLogyxErp.Accounting.Data\EchoLogyxErp.Accounting.Data.csproj" />
+    <ProjectReference Include="..\EchoLogyxErp.Accounting.Service\EchoLogyxErp.Accounting.Service.csproj" />
+    <ProjectReference Include="..\EchoLogyxErp.Accounting.Shared\EchoLogyxErp.Accounting.Shared.csproj" />
   </ItemGroup>
 
 </Project>
