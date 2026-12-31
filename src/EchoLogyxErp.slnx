@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EchoLogyxErp.Accounting.Data/EchoLogyxErp.Accounting.Data.csproj" Id="67f31740-cd3b-49c0-bd2d-2bec723f8a95" />
+  <Project Path="EchoLogyxErp.Accounting.Service/EchoLogyxErp.Accounting.Service.csproj" Id="5666f615-0dff-4a5a-9e89-f4bc26c0d62b" />
+  <Project Path="EchoLogyxErp.Accounting.Shared/EchoLogyxErp.Accounting.Shared.csproj" Id="48024591-6f5c-4e00-8194-287b386c98c6" />
+  <Project Path="EchoLogyxErp.Accounting.WebAPI/EchoLogyxErp.Accounting.WebAPI.csproj" Id="be0c2705-aad5-42a8-b8b4-bf25b739e424" />
+</Solution>
