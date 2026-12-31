@@ -50,8 +50,8 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
             loggedInUser = new LoggedInUser
             {
-                CompanyId = Convert.ToInt32(compId),
-                UserId = Convert.ToInt32(userId),
+                CompanyId = Convert.ToInt64(compId),
+                UserId = Convert.ToInt64(userId),
             };
             return loggedInUser;
         }

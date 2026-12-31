@@ -5,7 +5,7 @@ namespace EchoLogyxErp.Accounting.Shared.ExceptionHelper;
 public class EchoLogyxUnauthorizedException: EchoLogyxException
 {
     public EchoLogyxUnauthorizedException(string message)
-    : base(message, (int)HttpStatusCode.NotFound)
+    : base(message, (int)HttpStatusCode.Unauthorized)
     {
 
     }

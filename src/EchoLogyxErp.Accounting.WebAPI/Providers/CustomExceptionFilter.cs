@@ -1,4 +1,6 @@
-﻿using EchoLogyxErp.Accounting.Shared.ExceptionHelper;
+﻿using EchoLogyxErp.Accounting.Shared;
+using EchoLogyxErp.Accounting.Shared.ExceptionHelper;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Net;
 
@@ -8,36 +10,55 @@ public class CustomExceptionFilter : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
+        if (context.ExceptionHandled)
+        {
+            return;
+        }
+
         HttpStatusCode status = HttpStatusCode.InternalServerError;
-        string message = string.Empty;
+        string message = context.Exception.Message;
 
-        Type exceptionType = context.Exception.GetType();
-        if (exceptionType == typeof(UnauthorizedAccessException))
+        switch (context.Exception)
         {
-            message = "Unauthorized Access";
-            status = HttpStatusCode.Unauthorized;
+            case EchoLogyxUnauthorizedException:
+                status = HttpStatusCode.Unauthorized;
+                break;
+            case UnauthorizedAccessException:
+                status = HttpStatusCode.Unauthorized;
+                message = "Unauthorized access.";
+                break;
+            case NotImplementedException:
+                status = HttpStatusCode.NotImplemented;
+                message = "This operation is not implemented.";
+                break;
+            case EchoLogyxException echoEx:
+                status = (HttpStatusCode)ResolveHttpStatusCode(echoEx.HResult, HttpStatusCode.InternalServerError);
+                message = echoEx.Message;
+                break;
+            case ArgumentException:
+                status = HttpStatusCode.BadRequest;
+                break;
         }
-        else if (exceptionType == typeof(NotImplementedException))
+
+        context.Result = new JsonResult(new ResponseMessage<bool>
         {
-            message = "A server error occurred.";
-            status = HttpStatusCode.NotImplemented;
-        }
-        else if (exceptionType == typeof(EchoLogyxException))
+            ErrorMessage = message,
+            StatusCode = (int)status,
+        })
         {
-            message = context.Exception.ToString();
-            status = HttpStatusCode.InternalServerError;
-        }
-        else
-        {
-            message = context.Exception.Message;
-            status = HttpStatusCode.NotFound;
-        }
+            StatusCode = (int)status,
+        };
+
         context.ExceptionHandled = true;
+    }
 
-        HttpResponse response = context.HttpContext.Response;
-        response.StatusCode = (int)status;
-        response.ContentType = "application/json";
-        string err = message + " " + context.Exception.StackTrace;
-        response.WriteAsync(err);
+    private static int ResolveHttpStatusCode(int hResult, HttpStatusCode fallback)
+    {
+        if (hResult >= 400 && hResult <= 599)
+        {
+            return hResult;
+        }
+
+        return (int)fallback;
     }
 }

@@ -1,18 +1,19 @@
 ﻿using EchoLogyxErp.Accounting.Shared;
+using EchoLogyxErp.Accounting.Service.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers
+namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+
+[Authorize]
+public abstract class BaseApiController<T> : ControllerBase
 {
-    //[Authorize]
-    public abstract class BaseApiController<T> : ControllerBase
+    public ILoggedInUser LoggedInUser
     {
-        public ILoggedInUser LoggedInUser
+        get
         {
-            get
-            {
-                ILoggedInUserService loggedInUserService = HttpContext.RequestServices.GetService<ILoggedInUserService>() as ILoggedInUserService;
-                return loggedInUserService.LoggedInUser;
-            }
+            var loggedInUserService = HttpContext.RequestServices.GetRequiredService<ILoggedInUserService>();
+            return loggedInUserService.LoggedInUser;
         }
     }
 }

@@ -19,7 +19,7 @@ public static class DependencyInjection
         services.AddScoped<ISupplierService, SupplierService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserService, UserService>();
-        //services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IVoucherPostingService, VoucherPostingService>();
         services.AddScoped<IMaterialReceiveService, MaterialReceiveService>();
         services.AddScoped<ISupplierBillService, SupplierBillService>();

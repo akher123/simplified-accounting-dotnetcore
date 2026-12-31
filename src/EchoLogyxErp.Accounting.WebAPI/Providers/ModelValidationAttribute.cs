@@ -18,8 +18,13 @@ public class ModelValidationAttribute : ActionFilterAttribute
             List<string> errors = new List<string>();
             foreach (ModelErrorCollection modelStateVal in context.ModelState.Values.Select(d => d.Errors))
             {
-                errors.AddRange(modelStateVal.Select(error => error.ErrorMessage));
+                errors.AddRange(modelStateVal.Select(error =>
+                    string.IsNullOrWhiteSpace(error.ErrorMessage)
+                        ? error.Exception?.Message
+                        : error.ErrorMessage));
             }
+
+            errors = errors.Where(e => !string.IsNullOrWhiteSpace(e)).ToList();
             ResponseMessage<bool> errorMessage =
                 new ResponseMessage<bool> { ErrorMessage = string.Join("<br>", errors.Select(x => x)) };
             if (!string.IsNullOrWhiteSpace(errorMessage.ErrorMessage))
