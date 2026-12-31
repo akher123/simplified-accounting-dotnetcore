@@ -5,7 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Data\EchoLogyxErp.Accounting.Data.csproj" />
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Shared\EchoLogyxErp.Accounting.Shared.csproj" />

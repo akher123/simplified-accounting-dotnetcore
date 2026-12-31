@@ -5,7 +5,7 @@ namespace EchoLogyxErp.Accounting.WebAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PaymentModeController : ControllerBase
+    public class PaymentModeController : BaseApiController<PaymentModeController>
     {
     }
 }
