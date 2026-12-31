@@ -1,9 +1,3 @@
-using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Data.Repository;
-
 namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IVoucherTypePaymentModeService

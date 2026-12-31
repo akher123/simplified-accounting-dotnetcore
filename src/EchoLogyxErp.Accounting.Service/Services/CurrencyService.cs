@@ -1,6 +1,3 @@
-using EchoLogyxErp.Accounting.Data.Entities;
-using EchoLogyxErp.Accounting.Data.Repository;
-
 namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface ICurrencyService

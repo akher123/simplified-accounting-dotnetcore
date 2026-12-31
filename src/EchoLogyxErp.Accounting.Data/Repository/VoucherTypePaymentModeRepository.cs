@@ -1,11 +1,7 @@
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using Dapper;
 using EchoLogyxErp.Accounting.Data.Context;
 using EchoLogyxErp.Accounting.Data.Entities;
+using System.Data;
 
 namespace EchoLogyxErp.Accounting.Data.Repository
 {
