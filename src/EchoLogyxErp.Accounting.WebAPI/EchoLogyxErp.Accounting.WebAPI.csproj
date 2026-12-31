@@ -11,10 +11,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Data\EchoLogyxErp.Accounting.Data.csproj" />
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Service\EchoLogyxErp.Accounting.Service.csproj" />
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Shared\EchoLogyxErp.Accounting.Shared.csproj" />
