@@ -1,2 +1,2 @@
-// Public API of the voucher-types feature. Other code imports only from this file.
-export {}
+export { useVoucherTypes } from './model/useVoucherTypes'
+export { default as VoucherTypesPage } from './pages/VoucherTypesPage'

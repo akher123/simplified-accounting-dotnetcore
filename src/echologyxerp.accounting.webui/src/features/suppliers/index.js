@@ -1,2 +1,2 @@
-// Public API of the suppliers feature. Other code imports only from this file.
-export {}
+export { useSuppliers } from './model/useSuppliers'
+export { default as SuppliersPage } from './pages/SuppliersPage'

@@ -6,6 +6,9 @@ namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 [Route(EchologyxRoutePrefix.CostCenterGroups)]
 public class CostCenterGroupsController : BaseApiController<CostCenterGroupsController>
 {
+    private const string DuplicateNameMessage = "A cost center group with this name already exists.";
+    private const string HasCentersMessage = "This group cannot be deleted because it still has cost centers.";
+
     private readonly ICostCenterGroupService costCenterGroupService;
 
     public CostCenterGroupsController(ICostCenterGroupService costCenterGroupService)
@@ -44,6 +47,11 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         };
 
         long id = await costCenterGroupService.CreateCostCenterGroupAsync(group, cancellationToken);
+        if (id <= 0)
+        {
+            return Conflict(new ResponseMessage<long> { ErrorMessage = DuplicateNameMessage });
+        }
+
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
@@ -62,7 +70,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         bool updated = await costCenterGroupService.UpdateCostCenterGroupAsync(group, cancellationToken);
         if (!updated)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center group not found." });
+            return await RejectedAsync(id, DuplicateNameMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -75,9 +83,21 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         bool deleted = await costCenterGroupService.DeleteCostCenterGroupAsync(id, cancellationToken);
         if (!deleted)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center group not found." });
+            return await RejectedAsync(id, HasCentersMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    // The procedures answer false both when the record is missing and when they refuse the change.
+    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    {
+        CostCenterGroup group = await costCenterGroupService.GetCostCenterGroupByIdAsync(id, cancellationToken);
+        if (group is null || group.CompanyId != LoggedInUser.CompanyId)
+        {
+            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center group not found." });
+        }
+
+        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
     }
 }

@@ -51,6 +51,15 @@ public class ExceptionMiddleware
                 statusCode = (int)HttpStatusCode.Conflict;
                 message = "The record cannot be deleted because it is associated with another record.";
                 break;
+            case SqlException { Number: 2601 or 2627 }:
+                statusCode = (int)HttpStatusCode.Conflict;
+                message = "A record with the same code or name already exists.";
+                break;
+            // RAISERROR with a text message: the stored procedures use it for business rules.
+            case SqlException { Number: 50000 }:
+                statusCode = (int)HttpStatusCode.BadRequest;
+                message = exception.Message;
+                break;
             case AggregateException aggregate when aggregate.InnerException is SqlException innerSql && innerSql.Number == 547:
                 statusCode = (int)HttpStatusCode.Conflict;
                 message = "The record cannot be deleted because it is associated with another record.";

@@ -9,9 +9,9 @@ public class CostCenterSaveRequest
     [Range(1, long.MaxValue, ErrorMessage = "costCenterGroupId is required.")]
     public long CostCenterGroupId { get; set; }
 
-    [Required(ErrorMessage = "costCenterCode is required.")]
+    // The database assigns the code; a value sent here is not used.
     [StringLength(50)]
-    public string CostCenterCode { get; set; } = string.Empty;
+    public string? CostCenterCode { get; set; }
 
     [Required(ErrorMessage = "costCenterName is required.")]
     [StringLength(200)]

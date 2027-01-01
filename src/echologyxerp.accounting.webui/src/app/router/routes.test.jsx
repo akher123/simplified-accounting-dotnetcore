@@ -28,9 +28,18 @@ async function submitLogin(userName = 'admin', password = 'secret') {
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
 }
 
-// Some tests pass through the currencies page, which loads its list.
+// Some tests pass through feature pages, which load their lists.
+const listUrls = [
+  'currencies/get-currencies',
+  'users/get-users',
+  'users/get-roles',
+  'companies/get-companies',
+  'cost-centers/get-cost-centers',
+  'cost-center-groups/get-cost-center-groups',
+]
+
 beforeEach(() => {
-  server.use(http.get('*/api/accounting/currencies/get-currencies', () => HttpResponse.json({ result: [] })))
+  server.use(...listUrls.map((url) => http.get(`*/api/accounting/${url}`, () => HttpResponse.json({ result: [] }))))
 })
 
 describe('signing in', () => {

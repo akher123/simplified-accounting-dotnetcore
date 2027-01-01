@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
+import DeleteDialog from '@/shared/components/DeleteDialog'
 import PageHeader from '@/shared/components/PageHeader'
+import RowActions from '@/shared/components/RowActions'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { formatAmount } from '@/shared/lib/money'
+import { deleteCurrency } from '../api/currencies.api'
 import CurrencyFormModal from '../components/CurrencyFormModal'
-import DeleteCurrencyDialog from '../components/DeleteCurrencyDialog'
-import { useCurrencies } from '../model/useCurrencies'
+import { currencyKeys, useCurrencies } from '../model/useCurrencies'
 
 export default function CurrenciesPage() {
   useDocumentTitle('Currencies')
@@ -33,25 +35,11 @@ export default function CurrenciesPage() {
       header: 'Actions',
       className: 'text-nowrap text-end',
       render: (currency) => (
-        <>
-          <Button
-            variant="outline-secondary"
-            size="sm"
-            className="me-1"
-            aria-label={`Edit ${currency.currencyCode}`}
-            onClick={() => setDialog({ mode: 'form', currency })}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="outline-danger"
-            size="sm"
-            aria-label={`Delete ${currency.currencyCode}`}
-            onClick={() => setDialog({ mode: 'delete', currency })}
-          >
-            Delete
-          </Button>
-        </>
+        <RowActions
+          name={currency.currencyCode}
+          onEdit={() => setDialog({ mode: 'form', currency })}
+          onDelete={() => setDialog({ mode: 'delete', currency })}
+        />
       ),
     },
   ]
@@ -81,7 +69,21 @@ export default function CurrenciesPage() {
       </Card>
 
       {dialog?.mode === 'form' && <CurrencyFormModal currency={dialog.currency} onClose={closeDialog} />}
-      {dialog?.mode === 'delete' && <DeleteCurrencyDialog currency={dialog.currency} onClose={closeDialog} />}
+      {dialog?.mode === 'delete' && (
+        <DeleteDialog
+          title="Delete currency"
+          mutationFn={deleteCurrency}
+          queryKey={currencyKeys.all}
+          id={dialog.currency.currencyId}
+          successMessage="Currency deleted."
+          onClose={closeDialog}
+        >
+          <p className="mb-0">
+            Delete <strong>{dialog.currency.currencyCode}</strong> ({dialog.currency.currencyName})? This cannot be
+            undone.
+          </p>
+        </DeleteDialog>
+      )}
     </>
   )
 }

@@ -78,7 +78,7 @@ public class UsersController : BaseApiController<UsersController>
 
         bool updated = await userService.UpdateUserAsync(
             user,
-            request.Password,
+            request.Password ?? string.Empty,
             request.ChangePassword,
             cancellationToken);
 

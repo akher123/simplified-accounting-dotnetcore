@@ -3,6 +3,10 @@
 [Route(EchologyxRoutePrefix.PaymentModes)]
 public class PaymentModeController : BaseApiController<PaymentModeController>
 {
+    private const string DuplicateCodeMessage = "A payment mode with this code already exists.";
+    private const string InUseMessage =
+        "This payment mode cannot be deleted. It may be mapped to voucher types or used on vouchers.";
+
     private readonly IPaymentModeService paymentModeService;
 
     public PaymentModeController(IPaymentModeService paymentModeService)
@@ -29,6 +33,11 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
     {
         var mode = MapPaymentMode(request);
         long id = await paymentModeService.CreatePaymentModeAsync(mode, cancellationToken);
+        if (id <= 0)
+        {
+            return Conflict(new ResponseMessage<long> { ErrorMessage = DuplicateCodeMessage });
+        }
+
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
@@ -41,7 +50,7 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         bool updated = await paymentModeService.UpdatePaymentModeAsync(mode, cancellationToken);
         if (!updated)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Payment mode not found." });
+            return await RejectedAsync(id, DuplicateCodeMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -53,10 +62,22 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         bool deleted = await paymentModeService.DeletePaymentModeAsync(id, cancellationToken);
         if (!deleted)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Payment mode not found." });
+            return await RejectedAsync(id, InUseMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    // The procedures answer false both when the record is missing and when they refuse the change.
+    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    {
+        PaymentMode mode = await paymentModeService.GetPaymentModeByIdAsync(id, cancellationToken);
+        if (mode is null || mode.CompanyId != LoggedInUser.CompanyId)
+        {
+            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Payment mode not found." });
+        }
+
+        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
     }
 
     private PaymentMode MapPaymentMode(PaymentModeSaveRequest request) => new()

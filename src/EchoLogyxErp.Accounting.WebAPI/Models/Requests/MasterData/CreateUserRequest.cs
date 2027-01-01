@@ -14,7 +14,8 @@ public class CreateUserRequest
 
     [EmailAddress]
     [StringLength(200)]
-    public string Email { get; set; } = string.Empty;
+    // Optional. Send null, not "", to leave it out.
+    public string? Email { get; set; }
 
     [Required(ErrorMessage = "password is required.")]
     [StringLength(200, MinimumLength = 6)]

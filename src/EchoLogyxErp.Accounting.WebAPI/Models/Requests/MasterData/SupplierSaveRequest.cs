@@ -18,7 +18,8 @@ public class SupplierSaveRequest
 
     [EmailAddress]
     [StringLength(100)]
-    public string Email { get; set; } = string.Empty;
+    // Optional. Send null, not "", to leave it out.
+    public string? Email { get; set; }
 
     [StringLength(500)]
     public string Address { get; set; } = string.Empty;

@@ -1,5 +1,12 @@
 import { LoginPage } from '@/features/auth'
+import { CompaniesPage } from '@/features/companies'
+import { CostCentersPage } from '@/features/cost-centers'
 import { CurrenciesPage } from '@/features/currencies'
+import { PaymentModesPage } from '@/features/payment-modes'
+import { SuppliersPage } from '@/features/suppliers'
+import { UsersPage } from '@/features/users'
+import { VoucherPaymentMappingPage } from '@/features/voucher-type-payment-modes'
+import { VoucherTypesPage } from '@/features/voucher-types'
 import { navigationItems } from '../config/navigation'
 import AppLayout from '../layouts/AppLayout'
 import DashboardRoute from './DashboardRoute'
@@ -11,7 +18,14 @@ import RouteErrorPage from './pages/RouteErrorPage'
 
 // Register each finished feature page here, keyed by its navigation id.
 const pages = {
+  companies: CompaniesPage,
+  suppliers: SuppliersPage,
+  'voucher-types': VoucherTypesPage,
   currencies: CurrenciesPage,
+  'payment-modes': PaymentModesPage,
+  'voucher-payment-mapping': VoucherPaymentMappingPage,
+  users: UsersPage,
+  'cost-centers': CostCentersPage,
 }
 
 const featureRoutes = navigationItems.map(({ id, path, label, permission }) => {

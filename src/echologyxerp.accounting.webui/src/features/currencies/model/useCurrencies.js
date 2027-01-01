@@ -1,23 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createCurrency, deleteCurrency, getCurrencies, updateCurrency } from '../api/currencies.api'
+import { useQuery } from '@tanstack/react-query'
+import { useListMutation } from '@/shared/hooks/useListMutation'
+import { createCurrency, getCurrencies, updateCurrency } from '../api/currencies.api'
 
-const currencyKeys = { all: ['currencies'] }
+export const currencyKeys = { all: ['currencies'] }
 
 export const useCurrencies = () => useQuery({ queryKey: currencyKeys.all, queryFn: getCurrencies })
 
-// Refresh after a failure too: a 404 or 409 usually means the list on screen is out of date.
-function useCurrencyMutation(mutationFn) {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: currencyKeys.all }),
-  })
-}
-
 export const useSaveCurrency = () =>
-  useCurrencyMutation(({ currencyId, values }) =>
-    currencyId ? updateCurrency(currencyId, values) : createCurrency(values),
+  useListMutation(
+    ({ currencyId, values }) => (currencyId ? updateCurrency(currencyId, values) : createCurrency(values)),
+    currencyKeys.all,
   )
-
-export const useDeleteCurrency = () => useCurrencyMutation(deleteCurrency)

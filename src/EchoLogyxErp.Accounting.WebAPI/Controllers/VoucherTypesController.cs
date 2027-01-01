@@ -3,6 +3,9 @@
 [Route(EchologyxRoutePrefix.VoucherTypes)]
 public class VoucherTypesController : BaseApiController<VoucherTypesController>
 {
+    private const string DuplicateCodeMessage = "A voucher type with this code already exists.";
+    private const string InUseMessage = "This voucher type cannot be deleted because it is in use.";
+
     private readonly IVoucherTypeService voucherTypeService;
 
     public VoucherTypesController(IVoucherTypeService voucherTypeService)
@@ -34,6 +37,11 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
     {
         var voucherType = MapVoucherType(request);
         long id = await voucherTypeService.CreateVoucherTypeAsync(voucherType, cancellationToken);
+        if (id <= 0)
+        {
+            return Conflict(new ResponseMessage<long> { ErrorMessage = DuplicateCodeMessage });
+        }
+
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
@@ -46,7 +54,7 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         bool updated = await voucherTypeService.UpdateVoucherTypeAsync(voucherType, cancellationToken);
         if (!updated)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Voucher type not found." });
+            return await RejectedAsync(id, DuplicateCodeMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -58,10 +66,22 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         bool deleted = await voucherTypeService.DeleteVoucherTypeAsync(id, cancellationToken);
         if (!deleted)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Voucher type not found." });
+            return await RejectedAsync(id, InUseMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    // The procedures answer false both when the record is missing and when they refuse the change.
+    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    {
+        VoucherType voucherType = await voucherTypeService.GetVoucherTypeByIdAsync(id, cancellationToken);
+        if (voucherType is null)
+        {
+            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Voucher type not found." });
+        }
+
+        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
     }
 
     private static VoucherType MapVoucherType(VoucherTypeSaveRequest request) => new()

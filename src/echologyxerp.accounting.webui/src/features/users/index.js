@@ -1,2 +1,1 @@
-// Public API of the users feature. Other code imports only from this file.
-export {}
+export { default as UsersPage } from './pages/UsersPage'

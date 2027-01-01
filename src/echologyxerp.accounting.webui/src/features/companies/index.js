@@ -1,2 +1,2 @@
-// Public API of the companies feature. Other code imports only from this file.
-export {}
+export { useCompanyOptions } from './model/useCompanies'
+export { default as CompaniesPage } from './pages/CompaniesPage'

@@ -14,7 +14,8 @@ public class UpdateUserRequest : IValidatableObject
 
     [EmailAddress]
     [StringLength(200)]
-    public string Email { get; set; } = string.Empty;
+    // Optional. Send null, not "", to leave it out.
+    public string? Email { get; set; }
 
     [Range(1, long.MaxValue, ErrorMessage = "roleId is required.")]
     public long RoleId { get; set; }
@@ -27,7 +28,8 @@ public class UpdateUserRequest : IValidatableObject
     public bool ChangePassword { get; set; }
 
     [StringLength(200, MinimumLength = 6)]
-    public string Password { get; set; } = string.Empty;
+    // Only read when ChangePassword is true.
+    public string? Password { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

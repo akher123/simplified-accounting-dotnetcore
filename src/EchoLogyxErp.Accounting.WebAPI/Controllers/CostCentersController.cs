@@ -6,6 +6,10 @@ namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 [Route(EchologyxRoutePrefix.CostCenters)]
 public class CostCentersController : BaseApiController<CostCentersController>
 {
+    private const string NoCodeMessage =
+        "A cost center code could not be assigned. The company may already have 999 cost centers.";
+    private const string InUseMessage = "This cost center cannot be deleted because it is used on vouchers.";
+
     private readonly ICostCenterService costCenterService;
 
     public CostCentersController(ICostCenterService costCenterService)
@@ -38,6 +42,11 @@ public class CostCentersController : BaseApiController<CostCentersController>
     {
         var costCenter = MapCostCenter(request);
         long id = await costCenterService.CreateCostCenterAsync(costCenter, cancellationToken);
+        if (id <= 0)
+        {
+            return Conflict(new ResponseMessage<long> { ErrorMessage = NoCodeMessage });
+        }
+
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
@@ -51,7 +60,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
         bool updated = await costCenterService.UpdateCostCenterAsync(costCenter, cancellationToken);
         if (!updated)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center not found." });
+            return await RejectedAsync(id, "The cost center could not be saved.", cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -64,17 +73,29 @@ public class CostCentersController : BaseApiController<CostCentersController>
         bool deleted = await costCenterService.DeleteCostCenterAsync(id, cancellationToken);
         if (!deleted)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center not found." });
+            return await RejectedAsync(id, InUseMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    // The procedures answer false both when the record is missing and when they refuse the change.
+    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    {
+        CostCenter costCenter = await costCenterService.GetCostCenterByIdAsync(id, cancellationToken);
+        if (costCenter is null || costCenter.CompanyId != LoggedInUser.CompanyId)
+        {
+            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center not found." });
+        }
+
+        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
     }
 
     private CostCenter MapCostCenter(CostCenterSaveRequest request) => new()
     {
         CompanyId = LoggedInUser.CompanyId,
         CostCenterGroupId = request.CostCenterGroupId,
-        CostCenterCode = request.CostCenterCode.Trim(),
+        CostCenterCode = request.CostCenterCode?.Trim() ?? string.Empty,
         CostCenterName = request.CostCenterName.Trim(),
         Remarks = request.Remarks?.Trim(),
     };
