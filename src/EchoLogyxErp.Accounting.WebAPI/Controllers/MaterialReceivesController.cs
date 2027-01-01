@@ -88,6 +88,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<decimal> { Result = total });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpPost("save-temp-lines")]
     public async Task<ActionResult<ResponseMessage<bool>>> SaveTempLineAsync([FromBody] SaveMaterialReceiveTempLineRequest request,CancellationToken cancellationToken)
     {
