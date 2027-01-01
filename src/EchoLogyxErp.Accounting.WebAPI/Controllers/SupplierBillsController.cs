@@ -51,7 +51,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
     [HttpGet("get-supplier-bill-details-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<List<SupplierBillDetailListItem>>>> GetSupplierBillDetailsAsync(long id,CancellationToken cancellationToken)
     {
-        var details = await supplierBillService.GetSupplierBillDetailsAsync(id, cancellationToken);
+        var details = await supplierBillService.GetSupplierBillDetailsAsync(id, LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<List<SupplierBillDetailListItem>>{Result = details.ToList()});
     }
 

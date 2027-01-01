@@ -262,6 +262,12 @@ namespace EchoLogyxErp.Accounting.Service.Services
             var result = await _materialReceiveRepository.DeleteMaterialReceiveAsync(materialReceiveId, companyId, cancellationToken);
             if (!result.Success)
             {
+                // The procedure passes on the raw database error when a supplier bill uses the receive.
+                if (result.Message?.Contains("FK_SupplierBillDetail_MaterialReceive", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    throw new ArgumentException("This material receive is on a supplier bill, so it cannot be deleted.");
+                }
+
                 throw new ArgumentException(result.Message ?? "Material receive could not be deleted.");
             }
         }

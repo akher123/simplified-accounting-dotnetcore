@@ -47,14 +47,16 @@ public class VouchersController : BaseApiController<VouchersController>
     [HttpGet("get-voucher-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<Voucher>>> GetVoucherAsync(long id, CancellationToken cancellationToken)
     {
-        Voucher voucher = await voucherPostingService.GetVoucherAsync(id, cancellationToken);
+        Voucher voucher = await GetCompanyVoucherAsync(id, cancellationToken);
         return Ok(new ResponseMessage<Voucher> { Result = voucher });
     }
 
     [HttpGet("get-voucher-lines/{id:long}")]
     public async Task<ActionResult<ResponseMessage<List<VoucherLineListItem>>>> GetVoucherLinesAsync(long id,CancellationToken cancellationToken)
     {
-        var lines = await voucherPostingService.GetVoucherLinesAsync(id, cancellationToken);
+        var lines = await GetCompanyVoucherAsync(id, cancellationToken) == null
+            ? []
+            : await voucherPostingService.GetVoucherLinesAsync(id, cancellationToken);
         return Ok(new ResponseMessage<List<VoucherLineListItem>>
         {
             Result = lines.ToList()
@@ -217,5 +219,12 @@ public class VouchersController : BaseApiController<VouchersController>
     {
         bool deleted = await voucherPostingService.DeleteVoucherAsync(id, LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<bool> { Result = deleted });
+    }
+
+    /// <summary>The voucher, or null when there is none in the signed-in user's company.</summary>
+    private async Task<Voucher> GetCompanyVoucherAsync(long id, CancellationToken cancellationToken)
+    {
+        Voucher voucher = await voucherPostingService.GetVoucherAsync(id, cancellationToken);
+        return voucher?.CompanyId == LoggedInUser.CompanyId ? voucher : null!;
     }
 }

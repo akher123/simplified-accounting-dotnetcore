@@ -48,7 +48,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             long companyId,
             long userId,
             string action,
-            string reason,
+            string? reason,
             CancellationToken cancellationToken = default);
 
         Task<IEnumerable<SupplierBillJournalPreviewLine>> GetSupplierBillJournalPreviewAsync(
@@ -204,7 +204,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
             long companyId,
             long userId,
             string action,
-            string reason,
+            string? reason,
             CancellationToken cancellationToken = default)
         {
             var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);

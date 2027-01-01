@@ -12,8 +12,8 @@ public class SaveSupplierBillDraftRequest : IValidatableObject
     [Required(ErrorMessage = "billDate is required.")]
     public DateTime? BillDate { get; set; }
 
-    [StringLength(2000)]
-    public string Remarks { get; set; } = string.Empty;
+    [StringLength(250)]
+    public string? Remarks { get; set; }
 
     public List<long> MaterialReceiveIds { get; set; } = [];
 

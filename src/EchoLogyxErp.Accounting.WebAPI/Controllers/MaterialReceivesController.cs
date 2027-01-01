@@ -145,10 +145,11 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
             SupplierId = request.SupplierId,
             ReceiveNo = request.ReceiveNo.Trim(),
             ReceiveDate = request.ReceiveDate!.Value,
-            BillNo = request.BillNo?.Trim(),
+            // Optional text is stored as NULL when blank, as the Web Forms page did.
+            BillNo = string.IsNullOrWhiteSpace(request.BillNo) ? null : request.BillNo.Trim(),
             BillDate = request.BillDate,
             AccountId = request.AccountId,
-            Remarks = request.Remarks?.Trim(),
+            Remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim(),
         };
 
         long savedId = await materialReceiveService.SaveMaterialReceiveAsync(materialReceive,LoggedInUser.UserId,cancellationToken);

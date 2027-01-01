@@ -4,7 +4,7 @@ namespace EchoLogyxErp.Accounting.WebAPI.Models.Requests.SupplierBills;
 
 public class SupplierBillReasonRequest
 {
-    [Required(ErrorMessage = "reason is required.")]
-    [StringLength(2000)]
-    public string Reason { get; set; } = string.Empty;
+    // Required for a rejection only, which the service checks. A return may have no comment.
+    [StringLength(500)]
+    public string? Reason { get; set; }
 }

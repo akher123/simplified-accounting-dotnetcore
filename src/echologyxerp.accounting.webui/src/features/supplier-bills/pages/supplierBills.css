@@ -1,0 +1,27 @@
+/* Supplier bill screens. The shared look is in styles/documents.css. */
+
+.sb-amount {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+/* Receipt picker */
+
+.sb-picker tbody tr {
+    cursor: pointer;
+}
+
+.sb-check {
+    width: 2.25rem;
+    text-align: center;
+}
+
+.sb-hidden-note {
+    margin-bottom: 0.5rem;
+    color: var(--erp-text-muted);
+    font-size: 0.8125rem;
+}
+
+.sb-pager nav {
+    margin-top: 0 !important;
+}

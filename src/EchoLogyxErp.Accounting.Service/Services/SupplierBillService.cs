@@ -18,7 +18,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
         Task<SupplierBill> GetSupplierBillAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default);
 
-        Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, CancellationToken cancellationToken = default);
+        Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default);
 
         Task<IEnumerable<BillableMaterialReceiveListItem>> GetBillableMaterialReceivesAsync(
             long companyId,
@@ -42,9 +42,9 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
         Task<string> AcceptAsync(long supplierBillId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        Task RejectAsync(long supplierBillId, long companyId, long userId, string reason, CancellationToken cancellationToken = default);
+        Task RejectAsync(long supplierBillId, long companyId, long userId, string? reason, CancellationToken cancellationToken = default);
 
-        Task ReturnForCorrectionAsync(long supplierBillId, long companyId, long userId, string reason, CancellationToken cancellationToken = default);
+        Task ReturnForCorrectionAsync(long supplierBillId, long companyId, long userId, string? reason, CancellationToken cancellationToken = default);
 
         Task<IEnumerable<SupplierBillJournalPreviewLine>> GetJournalPreviewAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default);
     }
@@ -97,11 +97,12 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await _supplierBillRepository.GetSupplierBillByIdAsync(supplierBillId, companyId, cancellationToken);
         }
 
-        public async Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<SupplierBillDetailListItem>> GetSupplierBillDetailsAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default)
         {
-            if (supplierBillId <= 0)
+            // The lines procedure does not filter by company, so the header is checked first.
+            if (await GetSupplierBillAsync(supplierBillId, companyId, cancellationToken) == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(supplierBillId));
+                return Enumerable.Empty<SupplierBillDetailListItem>();
             }
 
             return await _supplierBillRepository.GetSupplierBillDetailsAsync(supplierBillId, cancellationToken);
@@ -203,7 +204,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await VerifyAsync(supplierBillId, companyId, userId, "Accept", null, cancellationToken);
         }
 
-        public async Task RejectAsync(long supplierBillId, long companyId, long userId, string reason, CancellationToken cancellationToken = default)
+        public async Task RejectAsync(long supplierBillId, long companyId, long userId, string? reason, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(reason))
             {
@@ -213,9 +214,9 @@ namespace EchoLogyxErp.Accounting.Service.Services
             await VerifyAsync(supplierBillId, companyId, userId, "Reject", reason.Trim(), cancellationToken);
         }
 
-        public async Task ReturnForCorrectionAsync(long supplierBillId, long companyId, long userId, string reason, CancellationToken cancellationToken = default)
+        public async Task ReturnForCorrectionAsync(long supplierBillId, long companyId, long userId, string? reason, CancellationToken cancellationToken = default)
         {
-            await VerifyAsync(supplierBillId, companyId, userId, "Return", reason?.Trim(), cancellationToken);
+            await VerifyAsync(supplierBillId, companyId, userId, "Return", string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(), cancellationToken);
         }
 
         public async Task<IEnumerable<SupplierBillJournalPreviewLine>> GetJournalPreviewAsync(long supplierBillId, long companyId, CancellationToken cancellationToken = default)
@@ -229,7 +230,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await _supplierBillRepository.GetSupplierBillJournalPreviewAsync(supplierBillId, companyId, cancellationToken);
         }
 
-        private async Task<string> VerifyAsync(long supplierBillId, long companyId, long userId, string action, string reason, CancellationToken cancellationToken)
+        private async Task<string> VerifyAsync(long supplierBillId, long companyId, long userId, string action, string? reason, CancellationToken cancellationToken)
         {
             if (supplierBillId <= 0)
             {

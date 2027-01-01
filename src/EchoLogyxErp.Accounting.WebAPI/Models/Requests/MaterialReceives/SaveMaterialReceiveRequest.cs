@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Models.Requests.MaterialReceives;
 
+// The lengths follow the database columns; longer text would be cut off by the stored procedure.
 public class SaveMaterialReceiveRequest
 {
     public long MaterialReceiveId { get; set; }
@@ -17,20 +18,20 @@ public class SaveMaterialReceiveRequest
     public int SupplierId { get; set; }
 
     [Required(ErrorMessage = "receiveNo is required.")]
-    [StringLength(50)]
+    [StringLength(30)]
     public string ReceiveNo { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "receiveDate is required.")]
     public DateTime? ReceiveDate { get; set; }
 
     [StringLength(50)]
-    public string BillNo { get; set; } = string.Empty;
+    public string? BillNo { get; set; }
 
     public DateTime? BillDate { get; set; }
 
     [Range(1, long.MaxValue, ErrorMessage = "accountId is required.")]
     public long AccountId { get; set; }
 
-    [StringLength(2000)]
-    public string Remarks { get; set; } = string.Empty;
+    [StringLength(250)]
+    public string? Remarks { get; set; }
 }

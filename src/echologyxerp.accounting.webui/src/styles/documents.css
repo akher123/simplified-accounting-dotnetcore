@@ -1,0 +1,324 @@
+/* Screens that work on one document: a header, its lines and a total. */
+
+.erp-doc .form-label {
+    margin-bottom: 0.2rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--erp-text-muted);
+}
+
+.erp-doc .form-control[readonly] {
+    background: var(--erp-table-header-bg);
+}
+
+.erp-card {
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(12, 10, 9, 0.04), 0 4px 14px rgba(12, 10, 9, 0.05);
+}
+
+.erp-card > .card-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.7rem 1rem;
+    background: var(--erp-surface);
+    border-radius: 8px 8px 0 0;
+}
+
+.erp-card-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.erp-card-title::before {
+    content: '';
+    width: 3px;
+    height: 1rem;
+    border-radius: 2px;
+    background: var(--erp-brand);
+}
+
+.erp-count {
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--erp-brand-soft-border);
+    border-radius: 999px;
+    background: var(--erp-brand-soft);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.erp-num {
+    font-variant-numeric: tabular-nums;
+}
+
+input.erp-num {
+    text-align: right;
+}
+
+.erp-doc-table thead th {
+    border-bottom-width: 1px;
+    background: var(--erp-table-header-bg);
+    color: var(--erp-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.erp-row-highlight {
+    --bs-table-bg: var(--erp-brand-soft);
+}
+
+.erp-back {
+    display: inline-block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+
+.erp-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--erp-brand-soft-border);
+    border-left: 3px solid var(--erp-brand);
+    border-radius: 8px;
+    background: var(--erp-brand-soft);
+}
+
+.erp-empty {
+    padding: 2rem 1rem;
+    border: 1px dashed var(--erp-border-strong);
+    border-radius: 8px;
+    color: var(--erp-text-muted);
+    text-align: center;
+}
+
+.erp-empty-title {
+    margin-bottom: 0.15rem;
+    color: var(--erp-text);
+    font-weight: 600;
+}
+
+/* Total and actions, kept in view */
+
+.erp-summary {
+    position: sticky;
+    z-index: 1010;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--erp-border);
+    border-radius: 8px;
+    background: var(--erp-surface);
+    box-shadow: 0 -4px 18px rgba(12, 10, 9, 0.08);
+}
+
+.erp-total {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+
+.erp-total-label {
+    color: var(--erp-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.erp-total-value {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+/* Status tabs */
+
+.erp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.75rem;
+}
+
+.erp-tab.btn {
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-padding-x: 0.9rem;
+    --bs-btn-font-size: 0.8125rem;
+    border: 1px solid var(--erp-border);
+    border-radius: 999px;
+    background: var(--erp-surface);
+    color: var(--erp-text-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.erp-tab.btn:hover {
+    border-color: var(--erp-brand);
+    color: var(--erp-brand);
+}
+
+.erp-tab.btn[aria-pressed='true'] {
+    border-color: var(--erp-brand);
+    background: var(--erp-brand);
+    color: #fff;
+}
+
+/* Where the bill is */
+
+.erp-progress {
+    display: flex;
+    margin: 0 0 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--erp-border);
+    border-radius: 8px;
+    background: var(--erp-surface);
+    list-style: none;
+}
+
+.erp-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--erp-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+/* The line to the next step. */
+.erp-step:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    margin-right: 0.75rem;
+    border-radius: 1px;
+    background: var(--erp-border);
+}
+
+.erp-step:last-child {
+    flex: 0 0 auto;
+}
+
+.erp-step-mark {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 2px solid var(--erp-border-strong);
+    border-radius: 50%;
+    background: var(--erp-surface);
+}
+
+.erp-step-done {
+    color: #15803d;
+}
+
+.erp-step-done .erp-step-mark {
+    border-color: #15803d;
+    background: #15803d;
+    color: #fff;
+}
+
+.erp-step-done:not(:last-child)::after {
+    background: #15803d;
+}
+
+.erp-step-current {
+    color: var(--erp-text);
+}
+
+.erp-step-current .erp-step-mark {
+    border-color: var(--erp-brand);
+    background: var(--erp-brand);
+    color: #fff;
+}
+
+.erp-step-problem {
+    color: #b91c1c;
+}
+
+.erp-step-problem .erp-step-mark {
+    border-color: #b91c1c;
+    background: #b91c1c;
+    color: #fff;
+}
+
+/* On a phone the four steps stay in one row, each label under its number. */
+@media (max-width: 575.98px) {
+    .erp-progress {
+        padding: 0.6rem 0.25rem;
+    }
+
+    .erp-step,
+    .erp-step:last-child {
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 0.25rem;
+        font-size: 0.6875rem;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .erp-step:not(:last-child)::after {
+        display: none;
+    }
+}
+
+.erp-notice-text {
+    white-space: pre-line;
+}
+
+/* Bill summary */
+
+.erp-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.9rem 1.25rem;
+    margin: 0;
+}
+
+.erp-fact-wide {
+    grid-column: span 2;
+}
+
+.erp-fact dt {
+    color: var(--erp-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.erp-fact dd {
+    margin: 0.1rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .erp-fact-wide {
+        grid-column: auto;
+    }
+}
+
+.erp-muted {
+    color: var(--erp-text-muted);
+    font-size: 0.8125rem;
+}

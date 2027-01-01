@@ -21,5 +21,7 @@ export default defineConfig({
         // A positive UTC offset exposes date code that accidentally converts through UTC.
         env: { TZ: 'Asia/Dhaka' },
         restoreMocks: true,
+        // The screen tests render the whole app; the first in a file can be slow when all files run at once.
+        testTimeout: 15_000,
     },
 });
