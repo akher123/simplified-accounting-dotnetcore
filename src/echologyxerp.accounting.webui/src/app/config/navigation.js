@@ -70,6 +70,10 @@ export const navigation = [
 
 export const navigationItems = navigation.flatMap((section) => section.items)
 
+/** Whether the page at `pathname` belongs to one of the menu entries of `section`. */
+export const holdsPath = (section, pathname) =>
+  section.items.some((entry) => pathname === entry.path || pathname.startsWith(`${entry.path}/`))
+
 export function getVisibleNavigation(user) {
   return navigation
     .map((section) => ({ ...section, items: section.items.filter((entry) => canAccess(user, entry.permission)) }))

@@ -57,7 +57,7 @@ export default function CompaniesPage() {
   return (
     <>
       <PageHeader
-        kicker="Organization"
+        kicker="Master setup"
         title="Companies"
         lead="Manage legal entities and prefixes used across accounting."
         actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add company</Button>}

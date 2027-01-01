@@ -4,7 +4,7 @@
     margin-bottom: 0.2rem;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--erp-text-muted);
+    color: var(--erp-text);
 }
 
 .erp-doc .form-control[readonly] {
@@ -124,6 +124,7 @@ input.erp-num {
     margin-top: 1rem;
     padding: 0.7rem 1rem;
     border: 1px solid var(--erp-border);
+    border-top: 3px solid var(--erp-brand);
     border-radius: 8px;
     background: var(--erp-surface);
     box-shadow: 0 -4px 18px rgba(12, 10, 9, 0.08);
@@ -170,13 +171,13 @@ input.erp-num {
 }
 
 .erp-tab.btn:hover {
-    border-color: var(--erp-brand);
-    color: var(--erp-brand);
+    border-color: var(--erp-accent);
+    color: var(--erp-accent);
 }
 
 .erp-tab.btn[aria-pressed='true'] {
-    border-color: var(--erp-brand);
-    background: var(--erp-brand);
+    border-color: var(--erp-accent);
+    background: var(--erp-accent);
     color: #fff;
 }
 
@@ -247,8 +248,8 @@ input.erp-num {
 }
 
 .erp-step-current .erp-step-mark {
-    border-color: var(--erp-brand);
-    background: var(--erp-brand);
+    border-color: var(--erp-accent);
+    background: var(--erp-accent);
     color: #fff;
 }
 

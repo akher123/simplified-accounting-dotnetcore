@@ -15,7 +15,7 @@
     margin-left: 0.4rem;
     padding: 0 0.35rem;
     border-radius: 999px;
-    background: var(--erp-brand);
+    background: var(--erp-accent);
     color: #fff;
     font-size: 0.75rem;
     font-weight: 700;
@@ -67,7 +67,7 @@
 
 .v-more summary {
     margin-bottom: 0.4rem;
-    color: var(--erp-brand);
+    color: var(--erp-accent);
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;

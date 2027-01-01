@@ -1,12 +1,12 @@
 import { Suspense, useState } from 'react'
 import { Offcanvas, Spinner } from 'react-bootstrap'
-import { Outlet, useMatches } from 'react-router'
+import { Outlet, useLocation, useMatches } from 'react-router'
 import { useAuth } from '@/shared/auth'
 import BrandName from '@/shared/components/BrandName'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { usePersistentState } from '@/shared/hooks/usePersistentState'
-import { getVisibleNavigation } from '../config/navigation'
+import { getVisibleNavigation, holdsPath, navigation } from '../config/navigation'
 import SidebarNav from './SidebarNav'
 import Topbar from './Topbar'
 
@@ -21,6 +21,9 @@ export default function AppLayout() {
   const { user, signOut } = useAuth()
   const title = useMatches().at(-1)?.handle?.title
   useDocumentTitle(title)
+  // Lets a menu section give its screens a look of their own.
+  const { pathname } = useLocation()
+  const tone = navigation.find((section) => holdsPath(section, pathname))?.tone
 
   const isDesktop = useMediaQuery('(min-width: 992px)')
   const [collapsed, setCollapsed] = usePersistentState('erp-sidebar-collapsed', false)
@@ -63,7 +66,11 @@ export default function AppLayout() {
           user={user}
           onSignOut={signOut}
         />
-        <main className="erp-content" id="mainContent" tabIndex={-1}>
+        <main
+          className={`erp-content${tone ? ` erp-content--section erp-content--${tone}` : ''}`}
+          id="mainContent"
+          tabIndex={-1}
+        >
           <Suspense fallback={loading}>
             <Outlet />
           </Suspense>

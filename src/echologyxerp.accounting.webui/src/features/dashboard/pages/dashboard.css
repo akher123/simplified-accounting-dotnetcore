@@ -4,13 +4,15 @@
     padding-top: 0.15rem;
 }
 
-.erp-dash-card {
+/* Two classes, so that the plain card rule of the theme does not take over. */
+.erp-dashboard .erp-dash-card {
     height: 100%;
     border: 1px solid var(--erp-border);
-    border-radius: var(--erp-radius);
-    box-shadow: none;
+    border-top: 3px solid var(--erp-brand);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(12, 10, 9, 0.04), 0 4px 14px rgba(12, 10, 9, 0.05);
     background: var(--erp-surface);
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
 .erp-dash-card .card-body {
@@ -24,36 +26,21 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     margin-bottom: 0.65rem;
     border-radius: 0.5rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.02em;
-    color: var(--erp-text);
-    background: var(--erp-table-header-bg);
-    border: 1px solid var(--erp-border);
-}
-
-.erp-dashboard-section--operations .erp-dash-icon {
-    background: rgba(13, 110, 253, 0.1);
-    border-color: rgba(13, 110, 253, 0.22);
-}
-
-.erp-dashboard-section--reports .erp-dash-icon {
-    background: rgba(25, 135, 84, 0.1);
-    border-color: rgba(25, 135, 84, 0.22);
-}
-
-.erp-dashboard-section--admin .erp-dash-icon {
-    background: rgba(108, 117, 125, 0.12);
-    border-color: rgba(108, 117, 125, 0.28);
+    color: var(--erp-accent-hover);
+    background: var(--erp-brand-soft);
+    border: 1px solid var(--erp-brand-soft-border);
 }
 
 .erp-dash-title {
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
     margin: 0 0 0.35rem;
     line-height: 1.3;
     color: var(--erp-text);
@@ -73,17 +60,18 @@
     height: 100%;
     text-decoration: none;
     color: inherit;
-    border-radius: var(--erp-radius);
+    border-radius: 8px;
 }
 
 .erp-dash-tile:hover .erp-dash-card,
 .erp-dash-tile:focus-visible .erp-dash-card {
-    border-color: var(--erp-text-muted);
-    background: var(--erp-table-header-bg);
+    border-color: var(--erp-accent);
+    box-shadow: 0 8px 20px rgba(12, 10, 9, 0.1);
+    transform: translateY(-2px);
 }
 
 .erp-dash-tile:focus-visible {
-    outline: 2px solid var(--erp-text-muted);
+    outline: 2px solid var(--erp-accent);
     outline-offset: 3px;
 }
 
@@ -96,12 +84,23 @@
 }
 
 .erp-dashboard-section-title {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--erp-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--erp-text);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.75rem;
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--erp-border);
+    border-bottom: 2px solid var(--erp-brand-soft-border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .erp-dashboard .erp-dash-card {
+        transition: none;
+    }
+
+    .erp-dash-tile:hover .erp-dash-card,
+    .erp-dash-tile:focus-visible .erp-dash-card {
+        transform: none;
+    }
 }

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { holdsPath } from '../config/navigation'
 
 export default function SidebarNav({ sections, openGroups, onToggleGroup, onNavigate, label }) {
   const { pathname } = useLocation()
@@ -17,9 +18,7 @@ export default function SidebarNav({ sections, openGroups, onToggleGroup, onNavi
         </li>
 
         {sections.map((section) => {
-          const holdsCurrentPage = section.items.some(
-            (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
-          )
+          const holdsCurrentPage = holdsPath(section, pathname)
           const expanded =
             (holdsCurrentPage && closedOn[section.id] !== pathname) ||
             (openGroups[section.id] ?? section.defaultExpanded)

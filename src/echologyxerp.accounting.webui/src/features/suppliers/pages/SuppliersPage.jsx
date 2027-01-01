@@ -55,7 +55,7 @@ export default function SuppliersPage() {
   return (
     <>
       <PageHeader
-        kicker="Purchasing"
+        kicker="Master setup"
         title="Suppliers"
         lead="Manage vendor contacts and locations used in purchasing."
         actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add supplier</Button>}

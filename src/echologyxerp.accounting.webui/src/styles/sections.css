@@ -1,0 +1,227 @@
+/* The look of the screens that belong to a menu section. The dashboard has its own styles. */
+
+.erp-content--section {
+    --erp-radius: 6px;
+    --bs-border-radius: 6px;
+    --bs-border-radius-sm: 6px;
+    --bs-border-radius-lg: 8px;
+    /* A deeper red, so that "Delete" stays readable on tinted rows. */
+    --bs-danger-rgb: 185, 28, 28;
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+/* Page header */
+.erp-content--section .erp-page-header {
+    align-items: center;
+    padding: 1rem 1.25rem;
+    background: var(--erp-surface);
+    border: 1px solid var(--erp-border);
+    border-left: 4px solid var(--erp-brand);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(12, 10, 9, 0.05);
+}
+
+.erp-content--section .erp-page-kicker {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.1rem 0.65rem;
+    border: 1px solid var(--erp-brand-soft-border);
+    border-radius: 999px;
+    background: var(--erp-brand-soft);
+    color: var(--erp-accent-hover);
+    font-size: 0.75rem;
+}
+
+.erp-content--section .erp-page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.erp-content--section .erp-page-lead {
+    color: #44403c;
+    font-size: 0.9375rem;
+}
+
+/* Cards */
+.erp-content--section .card {
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(12, 10, 9, 0.04), 0 4px 14px rgba(12, 10, 9, 0.05);
+}
+
+.erp-content--section .card-header {
+    padding: 0.7rem 1rem;
+    background: var(--erp-brand-soft);
+    border-bottom: 1px solid var(--erp-brand-soft-border);
+    border-radius: 7px 7px 0 0;
+    color: var(--erp-text);
+    font-weight: 700;
+}
+
+.erp-content--section .erp-count {
+    background: var(--erp-surface);
+}
+
+.erp-content--section .card > .erp-empty {
+    margin: 1rem;
+}
+
+/* Input outlines that can be seen on white; focus and error colours still apply. */
+.erp-content--section .form-control:not(:focus, .is-invalid),
+.erp-content--section .form-select:not(:focus, .is-invalid) {
+    border-color: #a8a29e;
+}
+
+/* Tables: one rounded frame with lines between the rows only */
+.erp-content--section .table-responsive {
+    border: 1px solid var(--erp-border);
+    border-radius: 8px;
+}
+
+.erp-content--section .table {
+    --bs-table-striped-bg: #fafaf9;
+    --bs-table-striped-color: var(--erp-text);
+    --bs-table-hover-bg: #ffeee5;
+    --bs-table-hover-color: var(--erp-text);
+    border: 0;
+}
+
+.erp-content--section .table.table-sm {
+    --bs-table-cell-padding-y: 0.55rem;
+    --bs-table-cell-padding-x: 0.75rem;
+}
+
+.erp-content--section .table > :not(caption) > * > * {
+    border-width: 0 0 1px;
+}
+
+.erp-content--section .table > tbody > tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+.erp-content--section .table > thead th {
+    color: var(--erp-text);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.erp-content--section .table td .btn:not(.btn-link) {
+    min-width: 4rem;
+}
+
+.erp-content--section .btn {
+    font-weight: 600;
+}
+
+/* Tabs inside a card */
+.erp-content--section .nav-tabs {
+    --bs-nav-link-color: var(--erp-text);
+    --bs-nav-link-hover-color: var(--erp-accent-hover);
+    --bs-nav-tabs-link-active-color: var(--erp-accent-hover);
+    --bs-nav-tabs-link-active-bg: var(--erp-brand-soft);
+    --bs-nav-tabs-link-active-border-color: var(--erp-border-strong) var(--erp-border-strong) var(--erp-brand-soft);
+}
+
+.erp-content--section .nav-tabs .nav-link {
+    border-top-width: 3px;
+    font-weight: 600;
+}
+
+.erp-content--section .nav-tabs .nav-link.active {
+    border-top-color: var(--erp-brand);
+}
+
+/* Report viewer toolbar */
+.erp-content--section .erp-report-toolbar {
+    padding: 0.6rem 0.9rem;
+    background: var(--erp-brand-soft);
+    border-bottom-color: var(--erp-brand-soft-border);
+}
+
+/* Bootstrap's green falls short on the tinted toolbar. */
+.erp-content--section .btn-outline-success {
+    --bs-btn-color: #15803d;
+    --bs-btn-border-color: #15803d;
+    --bs-btn-hover-bg: #15803d;
+    --bs-btn-hover-border-color: #15803d;
+    --bs-btn-active-bg: #166534;
+    --bs-btn-active-border-color: #166534;
+}
+
+/* Chart of accounts tree */
+.erp-content--master .erp-account-row {
+    margin-bottom: 0.1rem;
+}
+
+.erp-content--master .erp-account-toggle {
+    padding: 0.3rem 0;
+    color: var(--erp-text);
+}
+
+.erp-content--master .erp-account-label {
+    padding: 0.3rem 0.6rem;
+}
+
+.erp-content--master .erp-account-label:hover {
+    background: #ffeee5;
+    border-color: var(--erp-brand-soft-border);
+}
+
+.erp-content--master .erp-account-label.is-selected {
+    background: #ffedd5;
+    border-color: #fdba74;
+    border-left-color: var(--erp-accent);
+    color: var(--erp-accent-active);
+}
+
+/* Voucher payment mapping: each payment mode is a tile that can be ticked */
+.erp-content--master fieldset .form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 100%;
+    margin: 0;
+    padding: 0 0 0 0.75rem;
+    border: 1px solid var(--erp-border-strong);
+    border-radius: 8px;
+    background: var(--erp-surface);
+}
+
+.erp-content--master fieldset .form-check-input {
+    flex-shrink: 0;
+    float: none;
+    margin: 0;
+}
+
+.erp-content--master fieldset .form-check-label {
+    flex: 1;
+    padding: 0.6rem 0.75rem 0.6rem 0;
+    cursor: pointer;
+}
+
+.erp-content--master fieldset .form-check:hover {
+    border-color: var(--erp-accent);
+}
+
+.erp-content--master fieldset .form-check:has(.form-check-input:checked) {
+    border-color: var(--erp-accent);
+    background: var(--erp-brand-soft);
+    font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+    .erp-content--section {
+        padding: 0.75rem;
+    }
+
+    .erp-content--section .erp-page-header {
+        padding: 0.85rem 1rem;
+    }
+
+    .erp-content--section .erp-page-actions,
+    .erp-content--section .erp-page-actions .btn {
+        width: 100%;
+    }
+}

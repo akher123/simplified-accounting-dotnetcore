@@ -2,10 +2,11 @@
 
 :root {
     --erp-brand: #fa4b00;
-    --erp-accent: var(--erp-brand);
-    --erp-accent-hover: #e04400;
-    --erp-accent-active: #c93d00;
-    --erp-focus-ring: rgba(250, 75, 0, 0.28);
+    /* Darker than the brand orange, so that orange text and white button labels stay readable. */
+    --erp-accent: #c2410c;
+    --erp-accent-hover: #9a3412;
+    --erp-accent-active: #7c2d12;
+    --erp-focus-ring: rgba(194, 65, 12, 0.3);
     --erp-brand-soft: #fff5f1;
     --erp-brand-soft-border: rgba(250, 75, 0, 0.15);
 
@@ -25,7 +26,7 @@
     --erp-border-strong: #d8d2d0;
 
     --erp-text: #0c0a09;
-    --erp-text-muted: #7c6d67;
+    --erp-text-muted: #57534e;
     --erp-footer-bg: #0c0a09;
     --erp-footer-text: #f3f1f1;
     --erp-table-header-bg: #f3f1f1;
@@ -39,16 +40,17 @@
     --bs-body-font-size: 0.9375rem;
     --bs-body-color: var(--erp-text);
     --bs-body-bg: var(--erp-main-bg);
+    --bs-secondary-color: var(--erp-text-muted);
     --bs-border-color: var(--erp-border);
     --bs-border-radius: var(--erp-radius);
     --bs-border-radius-sm: var(--erp-radius);
     --bs-border-radius-lg: var(--erp-radius);
     --bs-link-color: var(--erp-accent);
-    --bs-link-color-rgb: 250, 75, 0;
+    --bs-link-color-rgb: 194, 65, 12;
     --bs-link-hover-color: var(--erp-accent-hover);
-    --bs-link-hover-color-rgb: 224, 68, 0;
+    --bs-link-hover-color-rgb: 154, 52, 18;
     --bs-primary: var(--erp-accent);
-    --bs-primary-rgb: 250, 75, 0;
+    --bs-primary-rgb: 194, 65, 12;
 }
 
 body.erp-body {
@@ -67,7 +69,7 @@ body.erp-body {
     --bs-btn-active-border-color: var(--erp-accent-active);
     --bs-btn-disabled-bg: var(--erp-accent);
     --bs-btn-disabled-border-color: var(--erp-accent);
-    --bs-btn-focus-shadow-rgb: 250, 75, 0;
+    --bs-btn-focus-shadow-rgb: 194, 65, 12;
 }
 
 .btn-outline-primary {
@@ -75,12 +77,47 @@ body.erp-body {
     --bs-btn-border-color: var(--erp-accent);
     --bs-btn-hover-bg: var(--erp-accent);
     --bs-btn-hover-border-color: var(--erp-accent);
+    --bs-btn-active-bg: var(--erp-accent-active);
+    --bs-btn-active-border-color: var(--erp-accent-active);
+    --bs-btn-disabled-color: var(--erp-accent);
+    --bs-btn-disabled-border-color: var(--erp-accent);
+    --bs-btn-focus-shadow-rgb: 194, 65, 12;
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: #334155;
+    --bs-btn-border-color: #94a3b8;
+    --bs-btn-hover-bg: #334155;
+    --bs-btn-hover-border-color: #334155;
+    --bs-btn-active-bg: #1e293b;
+    --bs-btn-active-border-color: #1e293b;
+}
+
+/* Bootstrap's red falls short on striped rows. */
+.btn-outline-danger {
+    --bs-btn-color: #b91c1c;
+    --bs-btn-border-color: #b91c1c;
+    --bs-btn-hover-bg: #b91c1c;
+    --bs-btn-hover-border-color: #b91c1c;
+    --bs-btn-active-bg: #991b1b;
+    --bs-btn-active-border-color: #991b1b;
+}
+
+/* Bootstrap draws the box in the page border colour, which is too faint to find. */
+.form-check-input {
+    border-color: #78716c;
 }
 
 .form-control:focus,
-.form-select:focus {
+.form-select:focus,
+.form-check-input:focus {
     border-color: var(--erp-accent);
     box-shadow: 0 0 0 0.2rem var(--erp-focus-ring);
+}
+
+.form-check-input:checked {
+    background-color: var(--erp-accent);
+    border-color: var(--erp-accent);
 }
 
 /* Compact ERP form density (global default on erp-body) */
