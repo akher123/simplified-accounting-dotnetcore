@@ -1,0 +1,56 @@
+/* Ported from the Web Forms Content/chart-of-accounts.css */
+
+.erp-account-tree {
+    max-height: 32rem;
+    overflow: auto;
+}
+
+.erp-account-list {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+
+.erp-account-list .erp-account-list {
+    padding-left: 1rem;
+}
+
+.erp-account-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+}
+
+.erp-account-toggle {
+    flex: 0 0 1.25rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: var(--erp-text-muted);
+    font-size: 0.65rem;
+    line-height: 1.5rem;
+    text-align: center;
+}
+
+.erp-account-label {
+    padding: 0.15rem 0.4rem;
+    border: 1px solid transparent;
+    border-left-width: 2px;
+    border-radius: var(--erp-radius);
+    background: none;
+    color: var(--erp-text);
+    font-size: 0.875rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.erp-account-label:hover {
+    background: var(--erp-table-header-bg);
+}
+
+.erp-account-label.is-selected {
+    background: var(--erp-sidebar-active-bg);
+    border-color: var(--erp-brand-soft-border);
+    border-left-color: var(--erp-sidebar-active-border);
+    font-weight: 600;
+}

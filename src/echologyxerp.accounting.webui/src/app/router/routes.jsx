@@ -1,4 +1,5 @@
 import { LoginPage } from '@/features/auth'
+import { ChartOfAccountsPage } from '@/features/chart-of-accounts'
 import { CompaniesPage } from '@/features/companies'
 import { CostCentersPage } from '@/features/cost-centers'
 import { CurrenciesPage } from '@/features/currencies'
@@ -18,6 +19,7 @@ import RouteErrorPage from './pages/RouteErrorPage'
 
 // Register each finished feature page here, keyed by its navigation id.
 const pages = {
+  'chart-of-accounts': ChartOfAccountsPage,
   companies: CompaniesPage,
   suppliers: SuppliersPage,
   'voucher-types': VoucherTypesPage,
