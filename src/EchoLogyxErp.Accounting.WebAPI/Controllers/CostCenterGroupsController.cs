@@ -31,7 +31,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
     [HttpGet("get-cost-center-group-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<CostCenterGroup>>> GetCostCenterGroupByIdAsync(long id, CancellationToken cancellationToken)
     {
-        CostCenterGroup group = await costCenterGroupService.GetCostCenterGroupByIdAsync(id, cancellationToken);
+        CostCenterGroup group = await FindCompanyGroupAsync(id, cancellationToken);
         return Ok(new ResponseMessage<CostCenterGroup> { Result = group });
     }
 
@@ -59,6 +59,11 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
     [HttpPut("update-cost-center-group/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterGroupAsync(long id,[FromBody] CostCenterGroupSaveRequest request,CancellationToken cancellationToken)
     {
+        if (await FindCompanyGroupAsync(id, cancellationToken) is null)
+        {
+            return GroupNotFound();
+        }
+
         var group = new CostCenterGroup
         {
             CostCenterGroupId = id,
@@ -70,7 +75,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         bool updated = await costCenterGroupService.UpdateCostCenterGroupAsync(group, cancellationToken);
         if (!updated)
         {
-            return await RejectedAsync(id, DuplicateNameMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = DuplicateNameMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -80,24 +85,27 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
     [HttpDelete("delete-cost-center-group/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterGroupAsync(long id, CancellationToken cancellationToken)
     {
+        if (await FindCompanyGroupAsync(id, cancellationToken) is null)
+        {
+            return GroupNotFound();
+        }
+
         bool deleted = await costCenterGroupService.DeleteCostCenterGroupAsync(id, cancellationToken);
         if (!deleted)
         {
-            return await RejectedAsync(id, HasCentersMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = HasCentersMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The procedures answer false both when the record is missing and when they refuse the change.
-    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    // The by-id, update and delete procedures do not filter by company, so it is checked here.
+    private async Task<CostCenterGroup> FindCompanyGroupAsync(long id, CancellationToken cancellationToken)
     {
         CostCenterGroup group = await costCenterGroupService.GetCostCenterGroupByIdAsync(id, cancellationToken);
-        if (group is null || group.CompanyId != LoggedInUser.CompanyId)
-        {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center group not found." });
-        }
-
-        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
+        return group?.CompanyId == LoggedInUser.CompanyId ? group : null;
     }
+
+    private NotFoundObjectResult GroupNotFound() =>
+        NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center group not found." });
 }

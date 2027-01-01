@@ -27,7 +27,7 @@ public class CurrencyController : BaseApiController<CurrencyController>
     [HttpGet("get-currency-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<Currency>>> GetCurrencyByIdAsync(long id, CancellationToken cancellationToken)
     {
-        Currency currency = await currencyService.GetCurrencyByIdAsync(id, cancellationToken);
+        Currency currency = await FindCompanyCurrencyAsync(id, cancellationToken);
         return Ok(new ResponseMessage<Currency> { Result = currency });
     }
 
@@ -49,13 +49,18 @@ public class CurrencyController : BaseApiController<CurrencyController>
     [HttpPut("update-currency/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCurrencyAsync(long id,[FromBody] CurrencySaveRequest request,CancellationToken cancellationToken)
     {
+        if (await FindCompanyCurrencyAsync(id, cancellationToken) is null)
+        {
+            return CurrencyNotFound();
+        }
+
         var currency = MapCurrency(request);
         currency.CurrencyId = id;
 
         bool updated = await currencyService.UpdateCurrencyAsync(currency, cancellationToken);
         if (!updated)
         {
-            return await RejectedAsync(id, DuplicateCodeMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = DuplicateCodeMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -64,26 +69,29 @@ public class CurrencyController : BaseApiController<CurrencyController>
     [HttpDelete("delete-currency/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCurrencyAsync(long id, CancellationToken cancellationToken)
     {
+        if (await FindCompanyCurrencyAsync(id, cancellationToken) is null)
+        {
+            return CurrencyNotFound();
+        }
+
         bool deleted = await currencyService.DeleteCurrencyAsync(id, cancellationToken);
         if (!deleted)
         {
-            return await RejectedAsync(id, "This currency cannot be deleted because it is used on vouchers.", cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = "This currency cannot be deleted because it is used on vouchers." });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The stored procedures only report failure, so check whether the row exists to tell 404 from 409.
-    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    // The by-id, update and delete procedures do not filter by company, so it is checked here.
+    private async Task<Currency> FindCompanyCurrencyAsync(long id, CancellationToken cancellationToken)
     {
         Currency currency = await currencyService.GetCurrencyByIdAsync(id, cancellationToken);
-        if (currency is null)
-        {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Currency not found." });
-        }
-
-        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
+        return currency?.CompanyId == LoggedInUser.CompanyId ? currency : null;
     }
+
+    private NotFoundObjectResult CurrencyNotFound() =>
+        NotFound(new ResponseMessage<bool> { ErrorMessage = "Currency not found." });
 
     private Currency MapCurrency(CurrencySaveRequest request) => new()
     {

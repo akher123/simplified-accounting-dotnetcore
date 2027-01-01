@@ -32,7 +32,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
     [HttpGet("get-cost-center-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<CostCenter>>> GetCostCenterByIdAsync(long id, CancellationToken cancellationToken)
     {
-        CostCenter costCenter = await costCenterService.GetCostCenterByIdAsync(id, cancellationToken);
+        CostCenter costCenter = await FindCompanyCostCenterAsync(id, cancellationToken);
         return Ok(new ResponseMessage<CostCenter> { Result = costCenter });
     }
 
@@ -54,13 +54,18 @@ public class CostCentersController : BaseApiController<CostCentersController>
     [HttpPut("update-cost-center/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterAsync(long id,[FromBody] CostCenterSaveRequest request,CancellationToken cancellationToken)
     {
+        if (await FindCompanyCostCenterAsync(id, cancellationToken) is null)
+        {
+            return CostCenterNotFound();
+        }
+
         var costCenter = MapCostCenter(request);
         costCenter.CostCenterId = id;
 
         bool updated = await costCenterService.UpdateCostCenterAsync(costCenter, cancellationToken);
         if (!updated)
         {
-            return await RejectedAsync(id, "The cost center could not be saved.", cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = "The cost center could not be saved." });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -70,26 +75,29 @@ public class CostCentersController : BaseApiController<CostCentersController>
     [HttpDelete("delete-cost-center/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterAsync(long id, CancellationToken cancellationToken)
     {
+        if (await FindCompanyCostCenterAsync(id, cancellationToken) is null)
+        {
+            return CostCenterNotFound();
+        }
+
         bool deleted = await costCenterService.DeleteCostCenterAsync(id, cancellationToken);
         if (!deleted)
         {
-            return await RejectedAsync(id, InUseMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = InUseMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The procedures answer false both when the record is missing and when they refuse the change.
-    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    // The by-id, update and delete procedures do not filter by company, so it is checked here.
+    private async Task<CostCenter> FindCompanyCostCenterAsync(long id, CancellationToken cancellationToken)
     {
         CostCenter costCenter = await costCenterService.GetCostCenterByIdAsync(id, cancellationToken);
-        if (costCenter is null || costCenter.CompanyId != LoggedInUser.CompanyId)
-        {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center not found." });
-        }
-
-        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
+        return costCenter?.CompanyId == LoggedInUser.CompanyId ? costCenter : null;
     }
+
+    private NotFoundObjectResult CostCenterNotFound() =>
+        NotFound(new ResponseMessage<bool> { ErrorMessage = "Cost center not found." });
 
     private CostCenter MapCostCenter(CostCenterSaveRequest request) => new()
     {

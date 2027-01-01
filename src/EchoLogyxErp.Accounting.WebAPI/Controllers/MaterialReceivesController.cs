@@ -52,7 +52,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
     [HttpGet("get-mrr-details-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<List<MaterialReceiveDetailListItem>>>> GetMaterialReceiveDetailsAsync(long id,CancellationToken cancellationToken)
     {
-        var details = await materialReceiveService.GetMaterialReceiveDetailsAsync(id, cancellationToken);
+        var details = await materialReceiveService.GetMaterialReceiveDetailsAsync(id, LoggedInUser.CompanyId, cancellationToken);
 
         return Ok(new ResponseMessage<List<MaterialReceiveDetailListItem>>{Result = details.ToList()});
     }

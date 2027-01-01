@@ -24,7 +24,7 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
     [HttpGet("get-payment-mode-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<PaymentMode>>> GetPaymentModeByIdAsync(long id, CancellationToken cancellationToken)
     {
-        PaymentMode mode = await paymentModeService.GetPaymentModeByIdAsync(id, cancellationToken);
+        PaymentMode mode = await FindCompanyPaymentModeAsync(id, cancellationToken);
         return Ok(new ResponseMessage<PaymentMode> { Result = mode });
     }
 
@@ -44,13 +44,18 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
     [HttpPut("update-payment-mode/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdatePaymentModeAsync(long id,[FromBody] PaymentModeSaveRequest request,CancellationToken cancellationToken)
     {
+        if (await FindCompanyPaymentModeAsync(id, cancellationToken) is null)
+        {
+            return PaymentModeNotFound();
+        }
+
         var mode = MapPaymentMode(request);
         mode.PaymentModeId = id;
 
         bool updated = await paymentModeService.UpdatePaymentModeAsync(mode, cancellationToken);
         if (!updated)
         {
-            return await RejectedAsync(id, DuplicateCodeMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = DuplicateCodeMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -59,26 +64,29 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
     [HttpDelete("delete-payment-mode/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeletePaymentModeAsync(long id, CancellationToken cancellationToken)
     {
+        if (await FindCompanyPaymentModeAsync(id, cancellationToken) is null)
+        {
+            return PaymentModeNotFound();
+        }
+
         bool deleted = await paymentModeService.DeletePaymentModeAsync(id, cancellationToken);
         if (!deleted)
         {
-            return await RejectedAsync(id, InUseMessage, cancellationToken);
+            return Conflict(new ResponseMessage<bool> { ErrorMessage = InUseMessage });
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The procedures answer false both when the record is missing and when they refuse the change.
-    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    // The by-id, update and delete procedures do not filter by company, so it is checked here.
+    private async Task<PaymentMode> FindCompanyPaymentModeAsync(long id, CancellationToken cancellationToken)
     {
         PaymentMode mode = await paymentModeService.GetPaymentModeByIdAsync(id, cancellationToken);
-        if (mode is null || mode.CompanyId != LoggedInUser.CompanyId)
-        {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Payment mode not found." });
-        }
-
-        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
+        return mode?.CompanyId == LoggedInUser.CompanyId ? mode : null;
     }
+
+    private NotFoundObjectResult PaymentModeNotFound() =>
+        NotFound(new ResponseMessage<bool> { ErrorMessage = "Payment mode not found." });
 
     private PaymentMode MapPaymentMode(PaymentModeSaveRequest request) => new()
     {

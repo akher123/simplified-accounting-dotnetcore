@@ -22,7 +22,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
         public async Task<IEnumerable<TrialBalanceReportRow>> GetTrialBalanceReportAsync(long companyId, long userId, DateTime fromDate, DateTime toDate, CancellationToken cancellationToken = default)
         {
             var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
-            return await connection.QueryAsync<TrialBalanceReportRow>(
+            return await connection.QueryAsync<TrialBalanceReportRow>(new CommandDefinition(
                 ReportStoredProcedures.GetTrialBalanceReport,
                 new
                 {
@@ -31,8 +31,9 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                     FromDate = fromDate.Date,
                     ToDate = toDate.Date
                 },
+                commandTimeout: _dbContext.ReportCommandTimeout,
                 commandType: CommandType.StoredProcedure,
-                commandTimeout: _dbContext.ReportCommandTimeout);
+                cancellationToken: cancellationToken));
         }
     }
 }

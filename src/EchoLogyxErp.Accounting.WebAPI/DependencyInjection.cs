@@ -18,7 +18,6 @@ public static class DependencyInjection
 
         services.AddControllers(options =>
         {
-            options.Filters.Add<CustomExceptionFilter>();
             options.Filters.Add<ModelValidationAttribute>();
         })
         .AddControllersAsServices();

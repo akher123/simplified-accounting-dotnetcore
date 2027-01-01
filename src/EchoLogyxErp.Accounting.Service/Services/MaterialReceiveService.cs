@@ -20,7 +20,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
         Task<MaterialReceive> GetMaterialReceiveAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
 
-        Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default);
+        Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default);
 
         Task<IEnumerable<AccountListItem>> GetInventoryAccountsAsync(long companyId, CancellationToken cancellationToken = default);
 
@@ -99,11 +99,12 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await _materialReceiveRepository.GetMaterialReceiveByIdAsync(materialReceiveId, companyId, cancellationToken);
         }
 
-        public async Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<MaterialReceiveDetailListItem>> GetMaterialReceiveDetailsAsync(long materialReceiveId, long companyId, CancellationToken cancellationToken = default)
         {
-            if (materialReceiveId <= 0)
+            // The lines procedure does not filter by company, so the header is checked first.
+            if (await GetMaterialReceiveAsync(materialReceiveId, companyId, cancellationToken) == null)
             {
-                throw new ArgumentOutOfRangeException(nameof(materialReceiveId));
+                return Enumerable.Empty<MaterialReceiveDetailListItem>();
             }
 
             return await _materialReceiveRepository.GetMaterialReceiveDetailsAsync(materialReceiveId, cancellationToken);

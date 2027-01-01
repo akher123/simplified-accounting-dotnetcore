@@ -53,7 +53,7 @@ public class VoucherTypePaymentModesController : BaseApiController<VoucherTypePa
     [HttpDelete("delete/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteMapping(long id, CancellationToken cancellationToken)
     {
-        bool deleted = await voucherTypePaymentModeService.DeleteVoucherTypePaymentModeAsync(id, cancellationToken);
+        bool deleted = await voucherTypePaymentModeService.DeleteVoucherTypePaymentModeAsync(id, LoggedInUser.CompanyId, cancellationToken);
         if (!deleted)
         {
             return NotFound(new ResponseMessage<bool> { ErrorMessage = "Mapping not found." });

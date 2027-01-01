@@ -103,7 +103,7 @@ namespace EchoLogyxErp.Accounting.Data.Context
             {
                 if (_dbConnection is DbConnection dbConnection)
                 {
-                    await dbConnection.OpenAsync(cancellationToken);
+                    await dbConnection.OpenAsync(CancellationToken.None);
                 }
                 else
                 {

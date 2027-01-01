@@ -24,7 +24,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
     [HttpGet("get-supplier-by-id/{id:int}")]
     public async Task<ActionResult<ResponseMessage<Supplier>>> GetSupplierByIdAsync(int id, CancellationToken cancellationToken)
     {
-        Supplier supplier = await supplierService.GetSupplierByIdAsync(id, cancellationToken);
+        Supplier supplier = await supplierService.GetSupplierByIdAsync(id, LoggedInUser.CompanyId, cancellationToken);
         return Ok(new ResponseMessage<Supplier> { Result = supplier });
     }
 
@@ -42,7 +42,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
         Supplier supplier = MapSupplier(request);
         supplier.SupplierID = id;
 
-        bool updated = await supplierService.UpdateSupplierAsync(supplier, cancellationToken);
+        bool updated = await supplierService.UpdateSupplierAsync(supplier, LoggedInUser.CompanyId, cancellationToken);
         if (!updated)
         {
             return NotFound(new ResponseMessage<bool> { ErrorMessage = "Supplier not found." });
@@ -54,7 +54,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
     [HttpDelete("delete-supplier/{id:int}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteSupplierAsync(int id, CancellationToken cancellationToken)
     {
-        bool deleted = await supplierService.DeleteSupplierAsync(id, cancellationToken);
+        bool deleted = await supplierService.DeleteSupplierAsync(id, LoggedInUser.CompanyId, cancellationToken);
         if (!deleted)
         {
             return NotFound(new ResponseMessage<bool> { ErrorMessage = "Supplier not found." });

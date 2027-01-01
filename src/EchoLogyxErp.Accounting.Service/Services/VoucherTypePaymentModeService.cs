@@ -8,7 +8,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
         Task<bool> SetMappedPaymentModesAsync(long companyId, long voucherTypeId, IEnumerable<long> paymentModeIds, CancellationToken cancellationToken = default);
 
-        Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default);
+        Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, long companyId, CancellationToken cancellationToken = default);
     }
 
     public class VoucherTypePaymentModeService : IVoucherTypePaymentModeService
@@ -69,11 +69,18 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await _mappingRepository.SetMappedPaymentModesAsync(companyId, voucherTypeId, paymentModeIds, cancellationToken);
         }
 
-        public async Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, CancellationToken cancellationToken = default)
+        public async Task<bool> DeleteVoucherTypePaymentModeAsync(long voucherTypePaymentModeId, long companyId, CancellationToken cancellationToken = default)
         {
             if (voucherTypePaymentModeId <= 0)
             {
                 throw new ArgumentOutOfRangeException(nameof(voucherTypePaymentModeId));
+            }
+
+            // The delete procedure does not filter by company, so the mapping must be in this company's list.
+            var mappings = await GetVoucherTypePaymentModesAsync(companyId, null, cancellationToken);
+            if (!mappings.Any(m => m.VoucherTypePaymentModeId == voucherTypePaymentModeId))
+            {
+                return false;
             }
 
             return await _mappingRepository.DeleteVoucherTypePaymentModeAsync(voucherTypePaymentModeId, cancellationToken);
