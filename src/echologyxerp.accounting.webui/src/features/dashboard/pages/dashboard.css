@@ -1,0 +1,107 @@
+/* Ported from the dashboard rules in the Web Forms Content/erp-layout.css */
+
+.erp-dashboard {
+    padding-top: 0.15rem;
+}
+
+.erp-dash-card {
+    height: 100%;
+    border: 1px solid var(--erp-border);
+    border-radius: var(--erp-radius);
+    box-shadow: none;
+    background: var(--erp-surface);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.erp-dash-card .card-body {
+    padding: 1rem 1.05rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 6.75rem;
+}
+
+.erp-dash-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--erp-text);
+    background: var(--erp-table-header-bg);
+    border: 1px solid var(--erp-border);
+}
+
+.erp-dashboard-section--operations .erp-dash-icon {
+    background: rgba(13, 110, 253, 0.1);
+    border-color: rgba(13, 110, 253, 0.22);
+}
+
+.erp-dashboard-section--reports .erp-dash-icon {
+    background: rgba(25, 135, 84, 0.1);
+    border-color: rgba(25, 135, 84, 0.22);
+}
+
+.erp-dashboard-section--admin .erp-dash-icon {
+    background: rgba(108, 117, 125, 0.12);
+    border-color: rgba(108, 117, 125, 0.28);
+}
+
+.erp-dash-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+    line-height: 1.3;
+    color: var(--erp-text);
+}
+
+.erp-dash-desc {
+    font-size: 0.8125rem;
+    color: var(--erp-text-muted);
+    margin: 0;
+    line-height: 1.4;
+    flex-grow: 1;
+}
+
+.erp-dash-tile,
+.erp-dash-tile:hover {
+    display: block;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--erp-radius);
+}
+
+.erp-dash-tile:hover .erp-dash-card,
+.erp-dash-tile:focus-visible .erp-dash-card {
+    border-color: var(--erp-text-muted);
+    background: var(--erp-table-header-bg);
+}
+
+.erp-dash-tile:focus-visible {
+    outline: 2px solid var(--erp-text-muted);
+    outline-offset: 3px;
+}
+
+.erp-dashboard-section {
+    margin-bottom: 1.5rem;
+}
+
+.erp-dashboard-section:last-child {
+    margin-bottom: 0.5rem;
+}
+
+.erp-dashboard-section-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--erp-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--erp-border);
+}

@@ -1,5 +1,9 @@
+using EchoLogyxErp.Accounting.WebAPI.Security;
+using Microsoft.AspNetCore.Authorization;
+
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
+[Authorize(Roles = RoleGroups.Administrators)]
 [Route(EchologyxRoutePrefix.Users)]
 public class UsersController : BaseApiController<UsersController>
 {

@@ -1,0 +1,162 @@
+/* Ported from the Web Forms Content/erp-theme.css */
+
+:root {
+    --erp-brand: #fa4b00;
+    --erp-accent: var(--erp-brand);
+    --erp-accent-hover: #e04400;
+    --erp-accent-active: #c93d00;
+    --erp-focus-ring: rgba(250, 75, 0, 0.28);
+    --erp-brand-soft: #fff5f1;
+    --erp-brand-soft-border: rgba(250, 75, 0, 0.15);
+
+    --erp-sidebar-bg: #1a2332;
+    --erp-sidebar-bg-hover: rgba(255, 255, 255, 0.06);
+    --erp-sidebar-text: #f1f5f9;
+    --erp-sidebar-muted: #94a3b8;
+    --erp-sidebar-active-bg: rgba(250, 75, 0, 0.14);
+    --erp-sidebar-active-border: #fa4b00;
+    --erp-sidebar-border: rgba(255, 255, 255, 0.1);
+
+    --erp-topbar-bg: #ffffff;
+    --erp-topbar-border: #e8e4e3;
+    --erp-main-bg: #f9f9f9;
+    --erp-surface: #ffffff;
+    --erp-border: #e8e4e3;
+    --erp-border-strong: #d8d2d0;
+
+    --erp-text: #0c0a09;
+    --erp-text-muted: #7c6d67;
+    --erp-footer-bg: #0c0a09;
+    --erp-footer-text: #f3f1f1;
+    --erp-table-header-bg: #f3f1f1;
+
+    --erp-sidebar-width: 220px;
+    --erp-topbar-height: 3rem;
+    --erp-radius: 3px;
+    --erp-font-sans: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, sans-serif;
+
+    --bs-body-font-family: var(--erp-font-sans);
+    --bs-body-font-size: 0.9375rem;
+    --bs-body-color: var(--erp-text);
+    --bs-body-bg: var(--erp-main-bg);
+    --bs-border-color: var(--erp-border);
+    --bs-border-radius: var(--erp-radius);
+    --bs-border-radius-sm: var(--erp-radius);
+    --bs-border-radius-lg: var(--erp-radius);
+    --bs-link-color: var(--erp-accent);
+    --bs-link-color-rgb: 250, 75, 0;
+    --bs-link-hover-color: var(--erp-accent-hover);
+    --bs-link-hover-color-rgb: 224, 68, 0;
+    --bs-primary: var(--erp-accent);
+    --bs-primary-rgb: 250, 75, 0;
+}
+
+body.erp-body {
+    font-family: var(--erp-font-sans);
+    font-size: 0.9375rem;
+    color: var(--erp-text);
+    background: var(--erp-main-bg);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--erp-accent);
+    --bs-btn-border-color: var(--erp-accent);
+    --bs-btn-hover-bg: var(--erp-accent-hover);
+    --bs-btn-hover-border-color: var(--erp-accent-hover);
+    --bs-btn-active-bg: var(--erp-accent-active);
+    --bs-btn-active-border-color: var(--erp-accent-active);
+    --bs-btn-disabled-bg: var(--erp-accent);
+    --bs-btn-disabled-border-color: var(--erp-accent);
+    --bs-btn-focus-shadow-rgb: 250, 75, 0;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--erp-accent);
+    --bs-btn-border-color: var(--erp-accent);
+    --bs-btn-hover-bg: var(--erp-accent);
+    --bs-btn-hover-border-color: var(--erp-accent);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--erp-accent);
+    box-shadow: 0 0 0 0.2rem var(--erp-focus-ring);
+}
+
+/* Compact ERP form density (global default on erp-body) */
+body.erp-body .form-control:not(.form-control-lg) {
+    min-height: calc(1.5em + 0.5rem + 2px);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+    border-radius: var(--erp-radius);
+}
+
+body.erp-body .form-select:not(.form-select-lg) {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    padding-left: 0.5rem;
+    padding-right: 2rem;
+    font-size: 0.875rem;
+    border-radius: var(--erp-radius);
+}
+
+body.erp-body .form-label {
+    margin-bottom: 0.2rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.erp-brand-accent {
+    color: var(--erp-brand);
+}
+
+.erp-brand-word-echo {
+    color: var(--erp-text);
+}
+
+.erp-brand-word-logyx {
+    color: var(--erp-brand);
+}
+
+.erp-brand-title-suffix {
+    color: var(--erp-text);
+    font-weight: 600;
+}
+
+.erp-content .card {
+    border: 1px solid var(--erp-border);
+    border-radius: var(--erp-radius);
+    box-shadow: none;
+}
+
+.erp-content .table,
+.modal .table {
+    --bs-table-border-color: var(--erp-border);
+    --bs-table-cell-padding-y: 0.35rem;
+    --bs-table-cell-padding-x: 0.5rem;
+    border: 1px solid var(--erp-border);
+}
+
+.erp-content .table.table-sm,
+.modal .table.table-sm {
+    --bs-table-cell-padding-y: 0.25rem;
+    --bs-table-cell-padding-x: 0.45rem;
+}
+
+.erp-content .table > :not(caption) > * > *,
+.modal .table > :not(caption) > * > * {
+    border-width: 1px;
+    border-color: var(--erp-border);
+}
+
+.erp-content .table > thead,
+.modal .table > thead {
+    --bs-table-bg: var(--erp-table-header-bg);
+}
+
+.erp-content .table > thead th,
+.modal .table > thead th {
+    border-bottom: 1px solid var(--erp-border-strong);
+    font-weight: 600;
+    font-size: 0.8125rem;
+}

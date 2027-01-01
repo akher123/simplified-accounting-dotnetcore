@@ -19,7 +19,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<string> { Result = mrrNo });
     }
 
-    [HttpGet("search-meterial-received")]
+    [HttpGet("search-material-receives")]
     public async Task<ActionResult<ResponseMessage<List<MaterialReceiveListItem>>>> SearchMaterialReceivesAsync([FromQuery] SearchMaterialReceivesRequest request,CancellationToken cancellationToken)
     {
         var rows = await materialReceiveService.SearchMaterialReceivesAsync(
@@ -41,7 +41,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         });
     }
 
-    [HttpGet("get-material-receives-by-id{id:long}")]
+    [HttpGet("get-material-receive-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<MaterialReceive>>> GetMaterialReceiveAsync(long id, CancellationToken cancellationToken)
     {
         MaterialReceive receive = await materialReceiveService.GetMaterialReceiveAsync(id,LoggedInUser.CompanyId,cancellationToken);
@@ -133,7 +133,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    [HttpPost("save-meterial-receive", Name = "MaterialReceives_Save")]
+    [HttpPost("save-material-receive", Name = "MaterialReceives_Save")]
     public async Task<ActionResult<ResponseMessage<long>>> SaveMaterialReceiveAsync([FromBody] SaveMaterialReceiveRequest request,CancellationToken cancellationToken)
     {
         var materialReceive = new MaterialReceive
@@ -156,7 +156,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<long> { Result = savedId });
     }
 
-    [HttpDelete("delete-meterial-receive/{id:long}")]
+    [HttpDelete("delete-material-receive/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
     {
         await materialReceiveService.DeleteMaterialReceiveAsync(id, LoggedInUser.CompanyId, cancellationToken);

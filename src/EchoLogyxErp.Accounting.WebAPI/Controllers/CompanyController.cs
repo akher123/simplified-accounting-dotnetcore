@@ -43,8 +43,7 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<Company> { Result = company });
     }
 
-    [HttpPost("create-comapany")]
-    [HttpPost]
+    [HttpPost("create-company")]
     public async Task<ActionResult<ResponseMessage<long>>> CreateAsync( [FromBody] CompanySaveRequest request,CancellationToken cancellationToken)
     {
         var company = MapCompany(request);

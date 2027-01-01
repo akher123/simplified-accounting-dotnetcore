@@ -1,4 +1,7 @@
-﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+﻿using EchoLogyxErp.Accounting.WebAPI.Security;
+using Microsoft.AspNetCore.Authorization;
+
+namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.CostCenters)]
 public class CostCentersController : BaseApiController<CostCentersController>
@@ -10,7 +13,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
         this.costCenterService = costCenterService;
     }
 
-    [HttpGet("get-cost-ceters")]
+    [HttpGet("get-cost-centers")]
     public async Task<ActionResult<ResponseMessage<List<CostCenterListItem>>>> GetCostCentersAsync(CancellationToken cancellationToken)
     {
         var items = await costCenterService.GetCostCentersAsync(LoggedInUser.CompanyId, cancellationToken);
@@ -29,6 +32,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
         return Ok(new ResponseMessage<CostCenter> { Result = costCenter });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-cost-center")]
     public async Task<ActionResult<ResponseMessage<long>>> CreateCostCenterAsync([FromBody] CostCenterSaveRequest request,CancellationToken cancellationToken)
     {
@@ -37,6 +41,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-cost-center/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterAsync(long id,[FromBody] CostCenterSaveRequest request,CancellationToken cancellationToken)
     {
@@ -52,6 +57,7 @@ public class CostCentersController : BaseApiController<CostCentersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-cost-center/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterAsync(long id, CancellationToken cancellationToken)
     {

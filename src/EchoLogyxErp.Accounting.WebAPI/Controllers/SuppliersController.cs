@@ -36,7 +36,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
         return Ok(new ResponseMessage<int> { Result = id });
     }
 
-    [HttpPut("update-suppliyer/{id:int}")]
+    [HttpPut("update-supplier/{id:int}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateSupplierAsync(int id,[FromBody] SupplierSaveRequest request,CancellationToken cancellationToken)
     {
         Supplier supplier = MapSupplier(request);

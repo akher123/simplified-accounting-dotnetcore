@@ -51,7 +51,6 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
     }
 
     [HttpPost("create")]
-    [HttpPost]
     public async Task<ActionResult<ResponseMessage<bool>>> CreateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
         await chartOfAccountService.SaveChartOfAccountAsync(MapCommand(request), cancellationToken);
@@ -59,7 +58,6 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
     }
 
     [HttpPut("update")]
-    [HttpPut]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
         await chartOfAccountService.UpdateChartOfAccountAsync(MapCommand(request), cancellationToken);

@@ -1,4 +1,6 @@
 ﻿using EchoLogyxErp.Accounting.WebAPI.Models.Requests.SupplierBills;
+using EchoLogyxErp.Accounting.WebAPI.Security;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
@@ -12,6 +14,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         this.supplierBillService = supplierBillService;
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillPreparers)]
     [HttpGet("get-next-bill-no")]
     public async Task<ActionResult<ResponseMessage<string>>> GetNextSupplierBillNoAsync(CancellationToken cancellationToken)
     {
@@ -19,6 +22,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<string> { Result = billNo });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillViewers)]
     [HttpGet("search-supplier-bills")]
     public async Task<ActionResult<ResponseMessage<List<SupplierBillListItem>>>> SearchSupplierBillsAsync([FromQuery] SearchSupplierBillsRequest request,CancellationToken cancellationToken)
     {
@@ -35,6 +39,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<List<SupplierBillListItem>>{ Result = rows.ToList()});
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillViewers)]
     [HttpGet("get-supplier-bill-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<SupplierBill>>> GetSupplierBillAsync(long id, CancellationToken cancellationToken)
     {
@@ -42,6 +47,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<SupplierBill> { Result = bill });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillViewers)]
     [HttpGet("get-supplier-bill-details-by-id/{id:long}")]
     public async Task<ActionResult<ResponseMessage<List<SupplierBillDetailListItem>>>> GetSupplierBillDetailsAsync(long id,CancellationToken cancellationToken)
     {
@@ -49,6 +55,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<List<SupplierBillDetailListItem>>{Result = details.ToList()});
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillPreparers)]
     [HttpGet("get-billable-material-receives")]
     public async Task<ActionResult<ResponseMessage<List<BillableMaterialReceiveListItem>>>> GetBillableMaterialReceivesAsync([FromQuery] BillableMaterialReceivesRequest request,CancellationToken cancellationToken)
     {
@@ -63,6 +70,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<List<BillableMaterialReceiveListItem>>{Result = rows.ToList() });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillVerifiers)]
     [HttpGet("get-journal-preview/{id:long}")]
     public async Task<ActionResult<ResponseMessage<List<SupplierBillJournalPreviewLine>>>> GetJournalPreviewAsync(long id,CancellationToken cancellationToken)
     {
@@ -74,6 +82,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillPreparers)]
     [HttpPost("save-draft-bill")]
     public async Task<ActionResult<ResponseMessage<long>>> SaveDraftAsync([FromBody] SaveSupplierBillDraftRequest request,CancellationToken cancellationToken)
     {
@@ -90,6 +99,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillPreparers)]
     [HttpPost("supplier-bill-submit/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> SubmitAsync(long id, CancellationToken cancellationToken)
     {
@@ -97,6 +107,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillVerifiers)]
     [HttpPost("accept-supplier-bill/{id:long}")]
     public async Task<ActionResult<ResponseMessage<string>>> AcceptAsync(long id, CancellationToken cancellationToken)
     {
@@ -105,6 +116,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<string> { Result = message });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillVerifiers)]
     [HttpPost("reject-supplier-bill/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> RejectAsync(long id,[FromBody] SupplierBillReasonRequest request,CancellationToken cancellationToken)
     {
@@ -118,6 +130,7 @@ public class SupplierBillsController : BaseApiController<SupplierBillsController
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.SupplierBillVerifiers)]
     [HttpPost("return-for-correction-bill/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> ReturnForCorrection(long id,[FromBody] SupplierBillReasonRequest request, CancellationToken cancellationToken)
     {

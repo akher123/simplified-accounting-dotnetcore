@@ -1,3 +1,6 @@
+using EchoLogyxErp.Accounting.WebAPI.Security;
+using Microsoft.AspNetCore.Authorization;
+
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.CostCenterGroups)]
@@ -29,6 +32,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<CostCenterGroup> { Result = group });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-cost-center-group")]
     public async Task<ActionResult<ResponseMessage<long>>> CreateCostCenterGroupAsync([FromBody] CostCenterGroupSaveRequest request,CancellationToken cancellationToken)
     {
@@ -43,6 +47,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-cost-center-group/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCostCenterGroupAsync(long id,[FromBody] CostCenterGroupSaveRequest request,CancellationToken cancellationToken)
     {
@@ -63,6 +68,7 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-cost-center-group/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCostCenterGroupAsync(long id, CancellationToken cancellationToken)
     {

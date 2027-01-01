@@ -1,5 +1,7 @@
 ﻿using EchoLogyxErp.Accounting.Shared.Models;
 using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Vouchers;
+using EchoLogyxErp.Accounting.WebAPI.Security;
+using Microsoft.AspNetCore.Authorization;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
@@ -184,6 +186,7 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<long> { Result = savedId });
     }
 
+    [Authorize(Roles = RoleGroups.VoucherApprovers)]
     [HttpPost("approve-voucher/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> ApproveVoucherAsync(long id, CancellationToken cancellationToken)
     {
@@ -195,6 +198,7 @@ public class VouchersController : BaseApiController<VouchersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.VoucherApprovers)]
     [HttpPost("reject-voucher/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> Reject(long id,[FromBody] RejectVoucherRequest request,CancellationToken cancellationToken)
     {

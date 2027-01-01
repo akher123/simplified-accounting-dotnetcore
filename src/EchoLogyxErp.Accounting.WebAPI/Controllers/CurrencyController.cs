@@ -3,6 +3,8 @@
 [Route(EchologyxRoutePrefix.Currencies)]
 public class CurrencyController : BaseApiController<CurrencyController>
 {
+    private const string DuplicateCodeMessage = "A currency with this code already exists.";
+
     private readonly ICurrencyService currencyService;
 
     public CurrencyController(ICurrencyService currencyService)
@@ -34,6 +36,13 @@ public class CurrencyController : BaseApiController<CurrencyController>
     {
         var currency = MapCurrency(request);
         long id = await currencyService.CreateCurrencyAsync(currency, cancellationToken);
+
+        // The stored procedure returns 0 instead of raising an error for a duplicate code.
+        if (id <= 0)
+        {
+            return Conflict(new ResponseMessage<long> { ErrorMessage = DuplicateCodeMessage });
+        }
+
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
@@ -46,7 +55,7 @@ public class CurrencyController : BaseApiController<CurrencyController>
         bool updated = await currencyService.UpdateCurrencyAsync(currency, cancellationToken);
         if (!updated)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Currency not found." });
+            return await RejectedAsync(id, DuplicateCodeMessage, cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
@@ -58,10 +67,22 @@ public class CurrencyController : BaseApiController<CurrencyController>
         bool deleted = await currencyService.DeleteCurrencyAsync(id, cancellationToken);
         if (!deleted)
         {
-            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Currency not found." });
+            return await RejectedAsync(id, "This currency cannot be deleted because it is used on vouchers.", cancellationToken);
         }
 
         return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    // The stored procedures only report failure, so check whether the row exists to tell 404 from 409.
+    private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
+    {
+        Currency currency = await currencyService.GetCurrencyByIdAsync(id, cancellationToken);
+        if (currency is null)
+        {
+            return NotFound(new ResponseMessage<bool> { ErrorMessage = "Currency not found." });
+        }
+
+        return Conflict(new ResponseMessage<bool> { ErrorMessage = conflictMessage });
     }
 
     private Currency MapCurrency(CurrencySaveRequest request) => new()

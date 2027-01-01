@@ -30,7 +30,6 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
     }
 
     [HttpPost("create", Name = "VoucherTypes_Create")]
-    [HttpPost]
     public async Task<ActionResult<ResponseMessage<long>>> Create([FromBody] VoucherTypeSaveRequest request,CancellationToken cancellationToken)
     {
         var voucherType = MapVoucherType(request);
