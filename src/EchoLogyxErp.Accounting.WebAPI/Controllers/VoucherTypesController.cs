@@ -72,7 +72,6 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The procedures answer false both when the record is missing and when they refuse the change.
     private async Task<ActionResult<ResponseMessage<bool>>> RejectedAsync(long id, string conflictMessage, CancellationToken cancellationToken)
     {
         VoucherType voucherType = await voucherTypeService.GetVoucherTypeByIdAsync(id, cancellationToken);

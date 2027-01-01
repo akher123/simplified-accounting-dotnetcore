@@ -37,7 +37,6 @@ public class CurrencyController : BaseApiController<CurrencyController>
         var currency = MapCurrency(request);
         long id = await currencyService.CreateCurrencyAsync(currency, cancellationToken);
 
-        // The stored procedure returns 0 instead of raising an error for a duplicate code.
         if (id <= 0)
         {
             return Conflict(new ResponseMessage<long> { ErrorMessage = DuplicateCodeMessage });

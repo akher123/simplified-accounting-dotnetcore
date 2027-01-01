@@ -78,7 +78,6 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The by-id, update and delete procedures do not filter by company, so it is checked here.
     private async Task<PaymentMode> FindCompanyPaymentModeAsync(long id, CancellationToken cancellationToken)
     {
         PaymentMode mode = await paymentModeService.GetPaymentModeByIdAsync(id, cancellationToken);

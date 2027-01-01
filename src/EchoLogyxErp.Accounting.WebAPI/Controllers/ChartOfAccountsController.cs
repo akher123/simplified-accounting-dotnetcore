@@ -1,6 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Shared.Models;
-
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.ChartOfAccounts)]
 public class ChartOfAccountsController : BaseApiController<ChartOfAccountsController>

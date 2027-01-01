@@ -1,8 +1,6 @@
 ﻿using EchoLogyxErp.Accounting.WebAPI.Configuration;
 using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Auth;
 using EchoLogyxErp.Accounting.WebAPI.Models.Responses;
-using EchoLogyxErp.Accounting.WebAPI.Security;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;

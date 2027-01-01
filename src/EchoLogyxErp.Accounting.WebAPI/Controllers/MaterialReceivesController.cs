@@ -145,7 +145,6 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
             SupplierId = request.SupplierId,
             ReceiveNo = request.ReceiveNo.Trim(),
             ReceiveDate = request.ReceiveDate!.Value,
-            // Optional text is stored as NULL when blank, as the Web Forms page did.
             BillNo = string.IsNullOrWhiteSpace(request.BillNo) ? null : request.BillNo.Trim(),
             BillDate = request.BillDate,
             AccountId = request.AccountId,

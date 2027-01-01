@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
-
-namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
+﻿namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Authorize]
 [ApiController]

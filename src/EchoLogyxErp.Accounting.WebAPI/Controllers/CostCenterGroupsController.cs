@@ -1,6 +1,3 @@
-using EchoLogyxErp.Accounting.WebAPI.Security;
-using Microsoft.AspNetCore.Authorization;
-
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.CostCenterGroups)]
@@ -99,7 +96,6 @@ public class CostCenterGroupsController : BaseApiController<CostCenterGroupsCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The by-id, update and delete procedures do not filter by company, so it is checked here.
     private async Task<CostCenterGroup> FindCompanyGroupAsync(long id, CancellationToken cancellationToken)
     {
         CostCenterGroup group = await costCenterGroupService.GetCostCenterGroupByIdAsync(id, cancellationToken);

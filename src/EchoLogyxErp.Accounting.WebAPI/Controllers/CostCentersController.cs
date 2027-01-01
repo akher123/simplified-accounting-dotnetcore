@@ -89,7 +89,6 @@ public class CostCentersController : BaseApiController<CostCentersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
-    // The by-id, update and delete procedures do not filter by company, so it is checked here.
     private async Task<CostCenter> FindCompanyCostCenterAsync(long id, CancellationToken cancellationToken)
     {
         CostCenter costCenter = await costCenterService.GetCostCenterByIdAsync(id, cancellationToken);

@@ -7,4 +7,8 @@ global using EchoLogyxErp.Accounting.Service.Services;
 global using EchoLogyxErp.Accounting.Shared;
 global using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Common;
 global using EchoLogyxErp.Accounting.WebAPI.Models.Requests.MasterData;
+global using EchoLogyxErp.Accounting.Shared.Models;
+global using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Vouchers;
+global using EchoLogyxErp.Accounting.WebAPI.Security;
 global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Authorization;

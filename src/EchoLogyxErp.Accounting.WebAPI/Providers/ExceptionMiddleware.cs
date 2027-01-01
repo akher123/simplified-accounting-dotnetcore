@@ -1,5 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Shared;
-using EchoLogyxErp.Accounting.Shared.ExceptionHelper;
+﻿using EchoLogyxErp.Accounting.Shared.ExceptionHelper;
 using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;

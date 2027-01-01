@@ -1,8 +1,4 @@
-﻿using EchoLogyxErp.Accounting.Shared.Models;
-using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Vouchers;
-using EchoLogyxErp.Accounting.WebAPI.Security;
-using Microsoft.AspNetCore.Authorization;
-
+﻿
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.Vouchers)]
