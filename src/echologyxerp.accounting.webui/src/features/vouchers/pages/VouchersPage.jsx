@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import { Link, useLocation, useSearchParams } from 'react-router'
+import { VoucherPdfButton } from '@/features/reports'
 import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
 import ErrorAlert from '@/shared/components/ErrorAlert'
@@ -90,19 +91,22 @@ export default function VouchersPage() {
     {
       key: 'actions',
       header: 'Actions',
-      className: 'text-end',
+      className: 'text-end text-nowrap',
       render: (voucher) => {
         const action = voucher.voucherStatus === VOUCHER_STATUS.approved ? 'View' : 'Open'
 
         return (
-          <Link
-            to={String(voucher.voucherId)}
-            state={linkState}
-            className="btn btn-outline-primary btn-sm"
-            aria-label={`${action} voucher ${voucher.postNo}`}
-          >
-            {action}
-          </Link>
+          <span className="d-inline-flex gap-1">
+            <Link
+              to={String(voucher.voucherId)}
+              state={linkState}
+              className="btn btn-outline-primary btn-sm"
+              aria-label={`${action} voucher ${voucher.postNo}`}
+            >
+              {action}
+            </Link>
+            <VoucherPdfButton voucherId={voucher.voucherId} postNo={voucher.postNo} />
+          </span>
         )
       },
     },

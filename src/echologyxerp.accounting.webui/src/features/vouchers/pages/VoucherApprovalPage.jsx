@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, Card } from 'react-bootstrap'
 import { Link, useLocation } from 'react-router'
+import { VoucherPdfButton } from '@/features/reports'
 import DataTable from '@/shared/components/DataTable'
 import PageHeader from '@/shared/components/PageHeader'
 import Pager from '@/shared/components/Pager'
@@ -53,6 +54,7 @@ export default function VoucherApprovalPage() {
           >
             Review
           </Link>
+          <VoucherPdfButton voucherId={voucher.voucherId} postNo={voucher.postNo} />
           <Button
             variant="outline-success"
             size="sm"

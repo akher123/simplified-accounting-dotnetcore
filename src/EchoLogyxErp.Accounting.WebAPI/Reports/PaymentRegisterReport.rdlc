@@ -6,37 +6,37 @@
         <TablixBody>
           <TablixColumns>
             <TablixColumn>
-              <Width>0.45833in</Width>
+              <Width>0.4in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>0.74344in</Width>
+              <Width>0.75in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>0.90588in</Width>
+              <Width>0.92in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>0.94583in</Width>
+              <Width>0.86in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1.92115in</Width>
+              <Width>1.75in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1in</Width>
+              <Width>0.86in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1in</Width>
+              <Width>0.75in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.69167in</Width>
+              <Width>1.85in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1.2in</Width>
+              <Width>0.82in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>1.18055in</Width>
+              <Width>0.92in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.24204in</Width>
+              <Width>1.25in</Width>
             </TablixColumn>
           </TablixColumns>
           <TablixRows>
@@ -984,7 +984,7 @@
         <DataSetName>PaymentRegisterReportDataSet</DataSetName>
         <Top>0.03194in</Top>
         <Height>0.5625in</Height>
-        <Width>14.28889in</Width>
+        <Width>11.13in</Width>
         <Style>
           <Border>
             <Style>None</Style>
@@ -996,7 +996,7 @@
     <Height>0.59444in</Height>
     <Style />
   </Body>
-  <Width>14.31079in</Width>
+  <Width>11.13in</Width>
   <Page>
     <PageHeader>
       <Height>0.89944in</Height>
@@ -1024,7 +1024,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox1</rd:DefaultName>
           <Top>0.02847in</Top>
-          <Left>5.49653in</Left>
+          <Left>3.90653in</Left>
           <Height>0.2125in</Height>
           <Width>3.04167in</Width>
           <Style>
@@ -1059,7 +1059,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox2</rd:DefaultName>
           <Top>0.25903in</Top>
-          <Left>4.99653in</Left>
+          <Left>3.40653in</Left>
           <Height>0.1875in</Height>
           <Width>3.75694in</Width>
           <ZIndex>1</ZIndex>
@@ -1101,7 +1101,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox17</rd:DefaultName>
           <Top>0.47709in</Top>
-          <Left>5.26944in</Left>
+          <Left>3.67944in</Left>
           <Height>0.2125in</Height>
           <Width>4.0764in</Width>
           <ZIndex>2</ZIndex>
@@ -1134,7 +1134,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox15</rd:DefaultName>
           <Top>0.02562in</Top>
-          <Left>12.17253in</Left>
+          <Left>8.99253in</Left>
           <Height>0.175in</Height>
           <Width>1.55493in</Width>
           <ZIndex>3</ZIndex>
@@ -1176,7 +1176,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox5</rd:DefaultName>
           <Top>0.705in</Top>
-          <Left>6.18888in</Left>
+          <Left>4.59888in</Left>
           <Height>0.19444in</Height>
           <Width>3.1132in</Width>
           <ZIndex>4</ZIndex>
@@ -1235,7 +1235,7 @@
           </Paragraphs>
           <rd:DefaultName>Textbox2</rd:DefaultName>
           <Top>0.05556in</Top>
-          <Left>13.18188in</Left>
+          <Left>10.00188in</Left>
           <Height>0.175in</Height>
           <Width>1.10701in</Width>
           <Style>
@@ -1255,10 +1255,12 @@
         </Border>
       </Style>
     </PageFooter>
-    <LeftMargin>1in</LeftMargin>
-    <RightMargin>1in</RightMargin>
-    <TopMargin>1in</TopMargin>
-    <BottomMargin>1in</BottomMargin>
+    <PageHeight>8.27in</PageHeight>
+    <PageWidth>11.69in</PageWidth>
+    <LeftMargin>0.3in</LeftMargin>
+    <RightMargin>0.2in</RightMargin>
+    <TopMargin>0.3in</TopMargin>
+    <BottomMargin>0.3in</BottomMargin>
     <Style />
   </Page>
   <AutoRefresh>0</AutoRefresh>

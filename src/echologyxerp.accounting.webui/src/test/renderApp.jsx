@@ -5,6 +5,10 @@ import AppProviders from '@/app/providers/AppProviders'
 import { routes } from '@/app/router/routes'
 import { sessionStore } from '@/shared/auth'
 
+// The app downloads each screen when it is opened. Loading them all up front keeps the time the test
+// runner needs to compile them out of the tests' time limits.
+import.meta.glob('../features/*/index.js', { eager: true })
+
 export const testUser = (roleCode) => ({
   userId: 1,
   companyId: 1,

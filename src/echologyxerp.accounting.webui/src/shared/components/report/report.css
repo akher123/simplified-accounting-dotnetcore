@@ -1,0 +1,69 @@
+/* The buttons of a report's filter panel line up with the boxes, below the labels. */
+@media (min-width: 768px) {
+  .erp-filter-actions {
+    padding-top: 1.75rem;
+  }
+}
+
+.erp-report {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.erp-report-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.erp-report-page {
+  width: 3.5rem;
+  text-align: center;
+}
+
+.erp-report-zoom {
+  width: 8.5rem;
+}
+
+.erp-report-find {
+  width: 12rem;
+}
+
+.erp-report-stage {
+  position: relative;
+  height: clamp(420px, 72vh, 900px);
+  background: #6c737c;
+}
+
+.erp-report-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+.erp-report-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 100%;
+  color: #fff;
+}
+
+.modal .erp-report-stage {
+  height: clamp(320px, 66vh, 900px);
+}
+
+@media (max-width: 575.98px) {
+  .erp-report-find {
+    width: 9rem;
+  }
+
+  .erp-report-toolbar .btn-group {
+    width: 100%;
+  }
+}

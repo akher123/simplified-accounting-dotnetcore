@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Offcanvas } from 'react-bootstrap'
+import { Suspense, useState } from 'react'
+import { Offcanvas, Spinner } from 'react-bootstrap'
 import { Outlet, useMatches } from 'react-router'
 import { useAuth } from '@/shared/auth'
 import BrandName from '@/shared/components/BrandName'
@@ -9,6 +9,13 @@ import { usePersistentState } from '@/shared/hooks/usePersistentState'
 import { getVisibleNavigation } from '../config/navigation'
 import SidebarNav from './SidebarNav'
 import Topbar from './Topbar'
+
+const loading = (
+  <div className="erp-table-state" role="status">
+    <Spinner size="sm" aria-hidden="true" />
+    <span>Loading…</span>
+  </div>
+)
 
 export default function AppLayout() {
   const { user, signOut } = useAuth()
@@ -57,7 +64,9 @@ export default function AppLayout() {
           onSignOut={signOut}
         />
         <main className="erp-content" id="mainContent" tabIndex={-1}>
-          <Outlet />
+          <Suspense fallback={loading}>
+            <Outlet />
+          </Suspense>
         </main>
         <footer className="erp-footer">
           &copy; {new Date().getFullYear()} EchoLogyx ERP &mdash; Accounts &amp; Finance

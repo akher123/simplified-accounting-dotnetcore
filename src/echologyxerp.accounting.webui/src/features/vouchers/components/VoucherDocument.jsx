@@ -1,5 +1,6 @@
 import { Button, Card, Spinner } from 'react-bootstrap'
 import { usePaymentModes } from '@/features/payment-modes'
+import { VoucherPdfButton } from '@/features/reports'
 import { useVoucherTypes } from '@/features/voucher-types'
 import ErrorAlert from '@/shared/components/ErrorAlert'
 import Fact from '@/shared/components/Fact'
@@ -32,11 +33,16 @@ export default function VoucherDocument({ voucher }) {
       <Card className="erp-card mb-3">
         <Card.Header>
           <h2 className="erp-card-title">Voucher summary</h2>
-          {lines.data && (
-            <span className="v-amount erp-num" aria-label="Voucher amount">
-              {formatAmount(debit, 2)}
-            </span>
-          )}
+          <span className="d-flex align-items-center gap-3">
+            {lines.data && (
+              <span className="v-amount erp-num" aria-label="Voucher amount">
+                {formatAmount(debit, 2)}
+              </span>
+            )}
+            <VoucherPdfButton voucherId={voucher.voucherId} postNo={voucher.postNo}>
+              Print / PDF
+            </VoucherPdfButton>
+          </span>
         </Card.Header>
         <Card.Body>
           <dl className="erp-facts">

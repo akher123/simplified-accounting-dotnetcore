@@ -46,11 +46,28 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// The built client is published to wwwroot and served from the same origin, so no CORS is needed.
+// File names under /assets carry a content hash; index.html names them, so it must always be re-checked.
+var clientFiles = new StaticFileOptions
+{
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl =
+        context.Context.Request.Path.StartsWithSegments("/assets")
+            ? "public,max-age=31536000,immutable"
+            : "no-cache",
+};
+app.UseDefaultFiles();
+app.UseStaticFiles(clientFiles);
+
 app.UseRouting();
-app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// An unknown API address is a 404, never the client's page.
+app.MapFallback("api/{**path}", () => Results.NotFound());
+// Every other address belongs to the client's router, for example a reload on /reports/trial-balance.
+app.MapFallbackToFile("index.html", clientFiles);
 
 app.Run();

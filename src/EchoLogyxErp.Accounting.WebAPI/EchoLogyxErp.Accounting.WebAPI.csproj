@@ -25,4 +25,22 @@
     <ProjectReference Include="..\EchoLogyxErp.Accounting.Shared\EchoLogyxErp.Accounting.Shared.csproj" />
   </ItemGroup>
 
+  <!-- "dotnet publish" also builds the React client and puts it in wwwroot. Needs Node.js.
+       Add -p:SkipClientBuild=true to publish the API alone. -->
+  <Target Name="PublishClient" AfterTargets="ComputeFilesToPublish" Condition="'$(SkipClientBuild)' != 'true'">
+    <PropertyGroup>
+      <ClientRoot>$(MSBuildProjectDirectory)\..\echologyxerp.accounting.webui\</ClientRoot>
+    </PropertyGroup>
+    <Exec WorkingDirectory="$(ClientRoot)" Command="npm ci" Condition="!Exists('$(ClientRoot)node_modules')" />
+    <Exec WorkingDirectory="$(ClientRoot)" Command="npm run build" />
+    <ItemGroup>
+      <ClientFiles Include="$(ClientRoot)dist\**\*" />
+      <ResolvedFileToPublish Include="@(ClientFiles->'%(FullPath)')">
+        <RelativePath>wwwroot\%(ClientFiles.RecursiveDir)%(ClientFiles.Filename)%(ClientFiles.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+
 </Project>

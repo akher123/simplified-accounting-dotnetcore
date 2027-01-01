@@ -9,7 +9,7 @@
               <Width>0.78107in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>0.62865in</Width>
+              <Width>0.8in</Width>
             </TablixColumn>
             <TablixColumn>
               <Width>0.79496in</Width>
@@ -18,7 +18,7 @@
               <Width>0.67675in</Width>
             </TablixColumn>
             <TablixColumn>
-              <Width>2.14893in</Width>
+              <Width>1.97757in</Width>
             </TablixColumn>
             <TablixColumn>
               <Width>0.85139in</Width>
@@ -1108,10 +1108,12 @@
         </Border>
       </Style>
     </PageHeader>
-    <LeftMargin>1in</LeftMargin>
-    <RightMargin>1in</RightMargin>
-    <TopMargin>1in</TopMargin>
-    <BottomMargin>1in</BottomMargin>
+    <PageHeight>11.69in</PageHeight>
+    <PageWidth>8.27in</PageWidth>
+    <LeftMargin>0.4in</LeftMargin>
+    <RightMargin>0.25in</RightMargin>
+    <TopMargin>0.4in</TopMargin>
+    <BottomMargin>0.4in</BottomMargin>
     <Style />
   </Page>
   <AutoRefresh>0</AutoRefresh>

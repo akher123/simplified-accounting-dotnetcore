@@ -1,26 +1,5 @@
+import { lazy } from 'react'
 import { LoginPage } from '@/features/auth'
-import { ChartOfAccountsPage } from '@/features/chart-of-accounts'
-import { CompaniesPage } from '@/features/companies'
-import { CostCentersPage } from '@/features/cost-centers'
-import { CurrenciesPage } from '@/features/currencies'
-import { MaterialReceiveEditorPage, MaterialReceivesPage } from '@/features/material-receives'
-import { PaymentModesPage } from '@/features/payment-modes'
-import {
-  BillReviewPage,
-  BillVerificationPage,
-  SupplierBillEditorPage,
-  SupplierBillsPage,
-} from '@/features/supplier-bills'
-import { SuppliersPage } from '@/features/suppliers'
-import { UsersPage } from '@/features/users'
-import { VoucherPaymentMappingPage } from '@/features/voucher-type-payment-modes'
-import { VoucherTypesPage } from '@/features/voucher-types'
-import {
-  VoucherApprovalPage,
-  VoucherEditorPage,
-  VoucherReviewPage,
-  VouchersPage,
-} from '@/features/vouchers'
 import { navigationItems } from '../config/navigation'
 import AppLayout from '../layouts/AppLayout'
 import DashboardRoute from './DashboardRoute'
@@ -30,22 +9,42 @@ import ComingSoonPage from './pages/ComingSoonPage'
 import NotFoundPage from './pages/NotFoundPage'
 import RouteErrorPage from './pages/RouteErrorPage'
 
+// Each screen is downloaded when it is first opened. AppLayout shows the waiting state.
+const page = (load, name) => lazy(async () => ({ default: (await load())[name] }))
+
+const chartOfAccounts = () => import('@/features/chart-of-accounts')
+const materialReceives = () => import('@/features/material-receives')
+const reports = () => import('@/features/reports')
+const supplierBills = () => import('@/features/supplier-bills')
+const vouchers = () => import('@/features/vouchers')
+
+const MaterialReceiveEditorPage = page(materialReceives, 'MaterialReceiveEditorPage')
+const SupplierBillEditorPage = page(supplierBills, 'SupplierBillEditorPage')
+const BillReviewPage = page(supplierBills, 'BillReviewPage')
+const VoucherEditorPage = page(vouchers, 'VoucherEditorPage')
+const VoucherReviewPage = page(vouchers, 'VoucherReviewPage')
+
 // Register each finished feature page here, keyed by its navigation id.
 const pages = {
-  'chart-of-accounts': ChartOfAccountsPage,
-  companies: CompaniesPage,
-  suppliers: SuppliersPage,
-  'voucher-types': VoucherTypesPage,
-  currencies: CurrenciesPage,
-  'payment-modes': PaymentModesPage,
-  'voucher-payment-mapping': VoucherPaymentMappingPage,
-  users: UsersPage,
-  'cost-centers': CostCentersPage,
-  'material-receives': MaterialReceivesPage,
-  'supplier-bills': SupplierBillsPage,
-  'bill-verification': BillVerificationPage,
-  vouchers: VouchersPage,
-  'voucher-approval': VoucherApprovalPage,
+  'chart-of-accounts': page(chartOfAccounts, 'ChartOfAccountsPage'),
+  companies: page(() => import('@/features/companies'), 'CompaniesPage'),
+  suppliers: page(() => import('@/features/suppliers'), 'SuppliersPage'),
+  'voucher-types': page(() => import('@/features/voucher-types'), 'VoucherTypesPage'),
+  currencies: page(() => import('@/features/currencies'), 'CurrenciesPage'),
+  'payment-modes': page(() => import('@/features/payment-modes'), 'PaymentModesPage'),
+  'voucher-payment-mapping': page(() => import('@/features/voucher-type-payment-modes'), 'VoucherPaymentMappingPage'),
+  users: page(() => import('@/features/users'), 'UsersPage'),
+  'cost-centers': page(() => import('@/features/cost-centers'), 'CostCentersPage'),
+  'material-receives': page(materialReceives, 'MaterialReceivesPage'),
+  'supplier-bills': page(supplierBills, 'SupplierBillsPage'),
+  'bill-verification': page(supplierBills, 'BillVerificationPage'),
+  vouchers: page(vouchers, 'VouchersPage'),
+  'voucher-approval': page(vouchers, 'VoucherApprovalPage'),
+  'supplier-ledger': page(reports, 'SupplierLedgerPage'),
+  'ap-aging': page(reports, 'ApAgingPage'),
+  'general-ledger': page(reports, 'GeneralLedgerPage'),
+  'trial-balance': page(reports, 'TrialBalancePage'),
+  'payment-register': page(reports, 'PaymentRegisterPage'),
 }
 
 // Screens that open from a list. `permission` is that of the menu entry they belong to.
@@ -99,10 +98,16 @@ export const routes = [
           {
             element: <AppLayout />,
             children: [
-              { path: '/', handle: { title: 'Dashboard' }, element: <DashboardRoute /> },
-              ...featureRoutes,
-              ...documentRoutes,
-              { path: '*', handle: { title: 'Page not found' }, element: <NotFoundPage /> },
+              {
+                // A screen that fails is replaced on its own; the menu stays usable.
+                errorElement: <RouteErrorPage />,
+                children: [
+                  { path: '/', handle: { title: 'Dashboard' }, element: <DashboardRoute /> },
+                  ...featureRoutes,
+                  ...documentRoutes,
+                  { path: '*', handle: { title: 'Page not found' }, element: <NotFoundPage /> },
+                ],
+              },
             ],
           },
         ],
