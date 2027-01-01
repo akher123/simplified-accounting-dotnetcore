@@ -1,3 +1,6 @@
+using System.Net;
+using EchoLogyxErp.Accounting.Shared.ExceptionHelper;
+
 namespace EchoLogyxErp.Accounting.Service.Services
 {
     public interface IVoucherPostingService
@@ -22,15 +25,16 @@ namespace EchoLogyxErp.Accounting.Service.Services
 
         Task ClearTempLinesAsync(long companyId, long userId, CancellationToken cancellationToken = default);
 
-        Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default);
+        // Without canPayBills, nothing that adds, changes or removes a bill payment is allowed.
+        Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, bool canPayBills, CancellationToken cancellationToken = default);
 
-        Task<long> SaveTempLineAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken = default);
+        Task<long> SaveTempLineAsync(VoucherTempLine line, bool canPayBills, CancellationToken cancellationToken = default);
 
         Task<bool> DeleteTempLineAsync(long voucherTempLineId, long companyId, long userId, CancellationToken cancellationToken = default);
 
-        Task<long> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default);
+        Task<long> SaveVoucherAsync(Voucher voucher, long userId, bool canPayBills, CancellationToken cancellationToken = default);
 
-        Task<bool> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default);
+        Task<bool> DeleteVoucherAsync(long voucherId, long companyId, bool canPayBills, CancellationToken cancellationToken = default);
 
         Task<IEnumerable<PendingBillListItem>> GetPendingBillsAsync(long companyId, long accountId, DateTime? fromDate, DateTime? toDate, CancellationToken cancellationToken = default);
 
@@ -48,15 +52,18 @@ namespace EchoLogyxErp.Accounting.Service.Services
         private readonly IVoucherRepository _voucherRepository;
         private readonly IChartOfAccountRepository _chartOfAccountRepository;
         private readonly ICurrencyRepository _currencyRepository;
+        private readonly IVoucherTypeRepository _voucherTypeRepository;
 
         public VoucherPostingService(
             IVoucherRepository voucherRepository,
             IChartOfAccountRepository chartOfAccountRepository,
-            ICurrencyRepository currencyRepository)
+            ICurrencyRepository currencyRepository,
+            IVoucherTypeRepository voucherTypeRepository)
         {
             _voucherRepository = voucherRepository;
             _chartOfAccountRepository = chartOfAccountRepository;
             _currencyRepository = currencyRepository;
+            _voucherTypeRepository = voucherTypeRepository;
         }
 
         public async Task<string> GetNextPostNoAsync(long companyId, CancellationToken cancellationToken = default)
@@ -180,7 +187,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             await _voucherRepository.ClearVoucherTempLinesAsync(companyId, userId, cancellationToken);
         }
 
-        public async Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, CancellationToken cancellationToken = default)
+        public async Task BeginEditVoucherAsync(long voucherId, long companyId, long userId, bool canPayBills, CancellationToken cancellationToken = default)
         {
             var voucher = await GetVoucherAsync(voucherId, cancellationToken);
             if (voucher == null || voucher.CompanyId != companyId)
@@ -188,14 +195,33 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Voucher not found for this company.");
             }
 
+            if (voucher.IsFromSupplierBill)
+            {
+                throw new ArgumentException("This voucher comes from a supplier bill and cannot be edited.");
+            }
+
+            if (!canPayBills)
+            {
+                await EnsureHasNoPaymentAsync(voucher, cancellationToken);
+            }
+
             await _voucherRepository.LoadVoucherTempFromVoucherAsync(voucherId, companyId, userId, voucher.VoucherTypeId, cancellationToken);
         }
 
-        public async Task<long> SaveTempLineAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken = default)
+        public async Task<long> SaveTempLineAsync(VoucherTempLine line, bool canPayBills, CancellationToken cancellationToken = default)
         {
             await ValidateTempLineAsync(line, cancellationToken);
             ValidateAmounts(line.DebitAmount, line.CreditAmount);
-            await ValidateBillRulesAsync(line, voucherTypeCode, cancellationToken);
+
+            // Read here, as the rules depend on it and the caller could claim any code.
+            var typeCode = await GetTypeCodeAsync(line.VoucherTypeId, cancellationToken);
+            await ValidateBillRulesAsync(line, typeCode, cancellationToken);
+
+            // A draft line belongs to no voucher yet, so any reference on another type pays a bill.
+            if (!canPayBills && !IsBillVoucherType(typeCode) && PaysBill(line.BillReferenceNo, ownPostNo: string.Empty))
+            {
+                throw PaymentRefused();
+            }
 
             return await _voucherRepository.SaveVoucherTempLineAsync(line, cancellationToken);
         }
@@ -205,7 +231,7 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return await _voucherRepository.DeleteVoucherTempLineAsync(voucherTempLineId, companyId, userId, cancellationToken);
         }
 
-        public async Task<long> SaveVoucherAsync(Voucher voucher, long userId, CancellationToken cancellationToken = default)
+        public async Task<long> SaveVoucherAsync(Voucher voucher, long userId, bool canPayBills, CancellationToken cancellationToken = default)
         {
             ValidateUserId(userId);
             ValidateCompanyId(voucher.CompanyId);
@@ -225,10 +251,15 @@ namespace EchoLogyxErp.Accounting.Service.Services
                 throw new ArgumentException("Voucher type is required.");
             }
 
-            var balance = await GetTempBalanceAsync(voucher.CompanyId, userId, cancellationToken);
-            if (!balance.IsBalanced)
+            var draftLines = (await GetTempLinesAsync(voucher.CompanyId, userId, cancellationToken)).ToList();
+            if (!ComputeTempBalance(draftLines).IsBalanced)
             {
                 throw new ArgumentException("Debit and credit must be equal before saving the voucher.");
+            }
+
+            if (!canPayBills)
+            {
+                await EnsureSaveTouchesNoPaymentAsync(voucher, draftLines, cancellationToken);
             }
 
             if (await _voucherRepository.VoucherNoExistsAsync(voucher.CompanyId, voucher.VoucherTypeId, voucher.VoucherNo, voucher.VoucherId > 0 ? voucher.VoucherId : (long?)null, cancellationToken))
@@ -245,8 +276,18 @@ namespace EchoLogyxErp.Accounting.Service.Services
             return result.VoucherId;
         }
 
-        public async Task<bool> DeleteVoucherAsync(long voucherId, long companyId, CancellationToken cancellationToken = default)
+        public async Task<bool> DeleteVoucherAsync(long voucherId, long companyId, bool canPayBills, CancellationToken cancellationToken = default)
         {
+            if (!canPayBills)
+            {
+                var voucher = await GetVoucherAsync(voucherId, cancellationToken);
+                // Another company's voucher is left to the delete itself, which does not find it.
+                if (voucher?.CompanyId == companyId)
+                {
+                    await EnsureHasNoPaymentAsync(voucher, cancellationToken);
+                }
+            }
+
             var result = await _voucherRepository.DeleteVoucherAsync(voucherId, companyId, cancellationToken);
             if (!result.Success)
             {
@@ -276,6 +317,66 @@ namespace EchoLogyxErp.Accounting.Service.Services
         public bool IsBillVoucherType(string typeCode)
         {
             return string.Equals(typeCode?.Trim(), BillVoucherTypeCode, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Outside a bill voucher, a line pays a bill when it carries the reference of another voucher.
+        /// A line typed while the voucher was a bill voucher keeps its own number, which pays nothing.
+        /// </summary>
+        private static bool PaysBill(string billReferenceNo, string ownPostNo) =>
+            !string.IsNullOrWhiteSpace(billReferenceNo)
+            && !string.Equals(billReferenceNo.Trim(), ownPostNo?.Trim(), StringComparison.OrdinalIgnoreCase);
+
+        private static EchoLogyxException PaymentRefused() =>
+            new("Only an account manager or administrator can add, change or delete a bill payment.",
+                (int)HttpStatusCode.Forbidden);
+
+        private async Task<string> GetTypeCodeAsync(long voucherTypeId, CancellationToken cancellationToken)
+        {
+            var type = await _voucherTypeRepository.GetVoucherTypeByIdAsync(voucherTypeId, cancellationToken);
+            return type?.TypeCode ?? throw new ArgumentException("Voucher type not found.");
+        }
+
+        private async Task EnsureHasNoPaymentAsync(Voucher saved, CancellationToken cancellationToken)
+        {
+            if (IsBillVoucherType(await GetTypeCodeAsync(saved.VoucherTypeId, cancellationToken)))
+            {
+                return;
+            }
+
+            var lines = await _voucherRepository.GetVoucherLinesAsync(saved.VoucherId, cancellationToken);
+            if (lines.Any(line => PaysBill(line.BillReferenceNo, saved.PostNo)))
+            {
+                throw PaymentRefused();
+            }
+        }
+
+        private async Task EnsureSaveTouchesNoPaymentAsync(Voucher voucher, IReadOnlyList<VoucherTempLineListItem> draftLines, CancellationToken cancellationToken)
+        {
+            var saved = voucher.VoucherId > 0 ? await GetVoucherAsync(voucher.VoucherId, cancellationToken) : null;
+            if (saved != null && saved.CompanyId != voucher.CompanyId)
+            {
+                saved = null;
+            }
+
+            // Saving replaces the stored lines, so they must hold no payment either.
+            if (saved != null)
+            {
+                await EnsureHasNoPaymentAsync(saved, cancellationToken);
+            }
+
+            if (IsBillVoucherType(await GetTypeCodeAsync(voucher.VoucherTypeId, cancellationToken)))
+            {
+                return;
+            }
+
+            // A saved voucher keeps its post number, whatever the request says. A new voucher cannot
+            // claim the number of another one, which the database keeps unique.
+            var ownPostNo = saved?.PostNo ?? voucher.PostNo;
+            if (draftLines.Any(line => PaysBill(line.BillReferenceNo, ownPostNo)))
+            {
+                throw PaymentRefused();
+            }
         }
 
         private async Task ValidateBillRulesAsync(VoucherTempLine line, string voucherTypeCode, CancellationToken cancellationToken)

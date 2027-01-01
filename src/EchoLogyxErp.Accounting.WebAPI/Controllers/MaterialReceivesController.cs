@@ -106,6 +106,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpDelete("delete-mrr-temp-lines/{tempLineId:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteTempLineAsync(long tempLineId,CancellationToken cancellationToken)
     {
@@ -118,6 +119,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = deleted });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpPost("clear-mrr-temp-lines")]
     public async Task<ActionResult<ResponseMessage<bool>>> ClearTempLinesAsync(CancellationToken cancellationToken)
     {
@@ -126,6 +128,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpPost("begin-edit/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> BeginEditMaterialReceiveAsync(long id, CancellationToken cancellationToken)
     {
@@ -134,6 +137,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpPost("save-material-receive", Name = "MaterialReceives_Save")]
     public async Task<ActionResult<ResponseMessage<long>>> SaveMaterialReceiveAsync([FromBody] SaveMaterialReceiveRequest request,CancellationToken cancellationToken)
     {
@@ -157,6 +161,7 @@ public class MaterialReceivesController : BaseApiController<MaterialReceivesCont
         return Ok(new ResponseMessage<long> { Result = savedId });
     }
 
+    [Authorize(Roles = RoleGroups.MaterialReceiveEditors)]
     [HttpDelete("delete-material-receive/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> Delete(long id, CancellationToken cancellationToken)
     {

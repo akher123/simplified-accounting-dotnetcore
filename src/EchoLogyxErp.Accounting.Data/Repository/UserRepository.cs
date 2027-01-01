@@ -18,6 +18,8 @@ namespace EchoLogyxErp.Accounting.Data.Repository
         Task<bool> UpdateUserAsync(AppUser user, bool updatePassword, CancellationToken cancellationToken = default);
 
         Task UpdateLastLoginAsync(long userId, CancellationToken cancellationToken = default);
+
+        Task UpdatePasswordAsync(long userId, string passwordHash, CancellationToken cancellationToken = default);
     }
 
     public class UserRepository : IUserRepository
@@ -100,6 +102,15 @@ namespace EchoLogyxErp.Accounting.Data.Repository
                 commandType: CommandType.StoredProcedure);
 
             return parameters.Get<bool>("@Success");
+        }
+
+        public async Task UpdatePasswordAsync(long userId, string passwordHash, CancellationToken cancellationToken = default)
+        {
+            var connection = await _dbContext.GetOpenConnectionAsync(cancellationToken);
+            await connection.ExecuteAsync(
+                UserStoredProcedures.UpdateUserPassword,
+                new { UserId = userId, PasswordHash = passwordHash },
+                commandType: CommandType.StoredProcedure);
         }
 
         public async Task UpdateLastLoginAsync(long userId, CancellationToken cancellationToken = default)

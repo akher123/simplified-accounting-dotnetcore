@@ -32,6 +32,7 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         return Ok(new ResponseMessage<VoucherType> { Result = voucherType });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create", Name = "VoucherTypes_Create")]
     public async Task<ActionResult<ResponseMessage<long>>> Create([FromBody] VoucherTypeSaveRequest request,CancellationToken cancellationToken)
     {
@@ -45,6 +46,7 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-voucher-type/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateVoucherTypeAsync(long id,[FromBody] VoucherTypeSaveRequest request,CancellationToken cancellationToken)
     {
@@ -60,6 +62,7 @@ public class VoucherTypesController : BaseApiController<VoucherTypesController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-voucher-type/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteVoucherTypeAsync(long id, CancellationToken cancellationToken)
     {

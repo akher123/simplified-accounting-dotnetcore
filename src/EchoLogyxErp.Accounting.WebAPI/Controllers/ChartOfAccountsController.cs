@@ -48,6 +48,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
         });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create")]
     public async Task<ActionResult<ResponseMessage<bool>>> CreateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
@@ -55,6 +56,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateAsync([FromBody] ChartOfAccountSaveRequest request,CancellationToken cancellationToken)
     {
@@ -62,6 +64,7 @@ public class ChartOfAccountsController : BaseApiController<ChartOfAccountsContro
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete/{accountId:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteAsync(long accountId, CancellationToken cancellationToken)
     {

@@ -27,7 +27,7 @@ public class UpdateUserRequest : IValidatableObject
 
     public bool ChangePassword { get; set; }
 
-    [StringLength(200, MinimumLength = 6)]
+    [StringLength(200, MinimumLength = 8)]
     // Only read when ChangePassword is true.
     public string? Password { get; set; }
 

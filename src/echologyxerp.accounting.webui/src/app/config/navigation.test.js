@@ -21,7 +21,7 @@ const everyone = [
 ]
 
 const extras = {
-  [ROLES.SYSTEM_ADMIN]: ['supplier-bills', 'bill-verification', 'users', 'cost-centers'],
+  [ROLES.SYSTEM_ADMIN]: ['supplier-bills', 'bill-verification', 'voucher-approval', 'users', 'cost-centers'],
   [ROLES.BILL_PREPARER]: ['supplier-bills'],
   [ROLES.ACCOUNTANT_EXECUTIVE]: ['bill-verification'],
   [ROLES.VOUCHER_CLERK]: [],

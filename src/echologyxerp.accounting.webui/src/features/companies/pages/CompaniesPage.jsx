@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Card, Form, InputGroup } from 'react-bootstrap'
+import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
 import DeleteDialog from '@/shared/components/DeleteDialog'
 import PageHeader from '@/shared/components/PageHeader'
@@ -15,6 +16,7 @@ const PAGE_SIZE = 10
 export default function CompaniesPage() {
   useDocumentTitle('Companies')
 
+  const canEdit = useAuth().can('masterSetup')
   const [typed, setTyped] = useState('')
   const [search, setSearch] = useState({ searchText: '', pageNumber: 1 })
   const { data, isPending, isPlaceholderData, error, refetch } = useCompanyPage({ ...search, pageSize: PAGE_SIZE })
@@ -40,7 +42,7 @@ export default function CompaniesPage() {
     { key: 'companyName', header: 'Name' },
     { key: 'prefix', header: 'Prefix' },
     { key: 'address', header: 'Address' },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-nowrap text-end',
@@ -52,7 +54,7 @@ export default function CompaniesPage() {
         />
       ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <>
@@ -60,7 +62,7 @@ export default function CompaniesPage() {
         kicker="Master setup"
         title="Companies"
         lead="Manage legal entities and prefixes used across accounting."
-        actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add company</Button>}
+        actions={canEdit && <Button onClick={() => setDialog({ mode: 'form' })}>Add company</Button>}
       />
 
       <Card>

@@ -48,6 +48,9 @@ namespace EchoLogyxErp.Accounting.Data.Entities
 
         public DateTime? UpdatedDate { get; set; }
 
+        /// <summary>Such a voucher is changed through its supplier bill only.</summary>
+        public bool IsFromSupplierBill { get; set; }
+
         public List<VoucherLine> Lines { get; set; } = new List<VoucherLine>();
     }
 }

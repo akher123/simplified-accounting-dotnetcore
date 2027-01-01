@@ -19,7 +19,7 @@ const modes = [
   { paymentModeId: 2, modeCode: 'CHQ', modeName: 'Cheque' },
 ]
 
-function open({ paymentModes = modes } = {}) {
+function open({ paymentModes = modes, roleCode = ROLES.SYSTEM_ADMIN } = {}) {
   const idsByType = { 1: [1], 3: [2] }
   const received = []
   const listRows = () =>
@@ -45,7 +45,7 @@ function open({ paymentModes = modes } = {}) {
       return ok(true)
     }),
   )
-  signInAs(ROLES.VOUCHER_CLERK)
+  signInAs(roleCode)
   renderApp('/voucher-payment-mapping')
 
   return { received, user: userEvent.setup() }
@@ -108,6 +108,17 @@ describe('voucher payment mapping', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Mappings could not be saved.')
     expect(screen.getByRole('alert')).toHaveTextContent('Invalid payment mode.')
     expect(await checkbox('CHQ – Cheque')).toBeChecked()
+  })
+
+  it('shows other roles the saved modes without letting them change any', async () => {
+    const { user } = open({ roleCode: ROLES.VOUCHER_CLERK })
+
+    await chooseType(user, 'CP – Cash Payment')
+
+    expect(await checkbox('CASH – Cash')).toBeChecked()
+    expect(await checkbox('CASH – Cash')).toBeDisabled()
+    expect(await checkbox('CHQ – Cheque')).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Save mappings' })).not.toBeInTheDocument()
   })
 
   it('sends the user to payment modes when there are none', async () => {

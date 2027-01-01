@@ -9,6 +9,13 @@ public static class RoleGroups
 {
     public const string Administrators = RoleCodes.SystemAdmin;
 
+    public const string MaterialReceiveEditors = RoleCodes.BillPreparer + "," + RoleCodes.SystemAdmin;
+
+    public const string VoucherEditors =
+        RoleCodes.VoucherClerk + "," + RoleCodes.AccountManager + "," + RoleCodes.SystemAdmin;
+
+    public const string BillPayers = RoleCodes.AccountManager + "," + RoleCodes.SystemAdmin;
+
     public const string SupplierBillViewers =
         RoleCodes.BillPreparer + "," + RoleCodes.AccountantExecutive + "," + RoleCodes.SystemAdmin;
 
@@ -17,5 +24,5 @@ public static class RoleGroups
     public const string SupplierBillVerifiers = RoleCodes.AccountantExecutive + "," + RoleCodes.SystemAdmin;
 
     // System admin is intentionally excluded: only a senior accountant may approve or reject vouchers.
-    public const string VoucherApprovers = RoleCodes.AccountantSenior;
+    public const string VoucherApprovers = RoleCodes.AccountantSenior + "," + RoleCodes.SystemAdmin;
 }

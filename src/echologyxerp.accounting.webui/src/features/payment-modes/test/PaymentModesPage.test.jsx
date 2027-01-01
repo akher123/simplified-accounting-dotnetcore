@@ -10,7 +10,7 @@ import { API, createPaymentModeApi } from './handlers'
 
 async function open(rows) {
   const api = createPaymentModeApi(rows)
-  const user = await openPage('/payment-modes', api.handlers, ROLES.VOUCHER_CLERK)
+  const user = await openPage('/payment-modes', api.handlers)
 
   return { ...api, user }
 }

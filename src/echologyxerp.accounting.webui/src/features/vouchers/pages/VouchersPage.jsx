@@ -58,6 +58,7 @@ function DraftBanner() {
 export default function VouchersPage() {
   useDocumentTitle('Vouchers')
 
+  const canEnter = useAuth().can('voucherEntry')
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const status = searchParams.get('status') ?? ''
@@ -93,7 +94,7 @@ export default function VouchersPage() {
       header: 'Actions',
       className: 'text-end text-nowrap',
       render: (voucher) => {
-        const action = voucher.voucherStatus === VOUCHER_STATUS.approved ? 'View' : 'Open'
+        const action = !canEnter || voucher.voucherStatus === VOUCHER_STATUS.approved ? 'View' : 'Open'
 
         return (
           <span className="d-inline-flex gap-1">
@@ -117,15 +118,17 @@ export default function VouchersPage() {
       <PageHeader
         kicker="Operations"
         title="Accounting vouchers"
-        lead="Enter vouchers and pay bills. A saved voucher waits for a senior accountant to approve it."
+        lead="Enter vouchers and pay bills. A saved voucher waits for a senior accountant or administrator to approve it."
         actions={
-          <Link to="new" state={linkState} className="btn btn-primary">
-            New voucher
-          </Link>
+          canEnter && (
+            <Link to="new" state={linkState} className="btn btn-primary">
+              New voucher
+            </Link>
+          )
         }
       />
 
-      <DraftBanner />
+      {canEnter && <DraftBanner />}
 
       <StatusTabs
         statuses={Object.values(VOUCHER_STATUS)}

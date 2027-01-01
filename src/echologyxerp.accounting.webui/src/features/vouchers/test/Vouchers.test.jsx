@@ -178,6 +178,64 @@ describe('voucher entry', () => {
   })
 })
 
+describe('who may change a voucher', () => {
+  const PAYS = 'This voucher pays a bill, so only an account manager or administrator can change it.'
+
+  it('offers a voucher clerk no bills to pay', async () => {
+    const { user } = open('/vouchers/new')
+
+    await screen.findByRole('option', { name: 'BP to Bank Payment' })
+    await pick(user, /^Voucher type/, 'BP to Bank Payment')
+    await addLine(user, { account: '04020002 to Echotex', debit: '100' })
+
+    expect(screen.queryByRole('button', { name: /^Select bill/ })).not.toBeInTheDocument()
+    expect(api.sent('line')[0].body).toMatchObject({ billReferenceNo: '', billDetailNo: '' })
+  })
+
+  it('shows a voucher that pays a bill to a clerk without opening it for changes', async () => {
+    api = createVoucherApi({ paysBill: true })
+    open('/vouchers/1')
+
+    expect(await screen.findByText(PAYS)).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Voucher lines' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save voucher' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
+    expect(api.received).toEqual([])
+  })
+
+  it('lets an account manager change a voucher that pays a bill', async () => {
+    api = createVoucherApi({ paysBill: true })
+    open('/vouchers/1', ROLES.ACCOUNT_MANAGER)
+
+    expect(await screen.findByRole('button', { name: 'Edit line 1' })).toBeInTheDocument()
+    expect(screen.queryByText(PAYS)).not.toBeInTheDocument()
+    expect(api.sent('begin-edit')[0].body).toBe(1)
+  })
+
+  it('only shows a voucher to a role that does not enter them', async () => {
+    open('/vouchers/1', ROLES.ACCOUNTANT_SENIOR)
+
+    expect(await screen.findByText('Your role can view vouchers but not change them.')).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: 'Voucher lines' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save voucher' })).not.toBeInTheDocument()
+    expect(api.received).toEqual([])
+  })
+
+  it('offers such a role no way to start one', async () => {
+    await openPage('/vouchers', api.handlers, ROLES.ACCOUNTANT_SENIOR)
+
+    expect(screen.queryByRole('link', { name: 'New voucher' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'View voucher 0000000001' })).toBeInTheDocument()
+  })
+
+  it('refuses such a role the new voucher screen', async () => {
+    open('/vouchers/new', ROLES.ACCOUNTANT_SENIOR)
+
+    expect(await screen.findByRole('heading', { name: 'Access denied' })).toBeInTheDocument()
+    expect(api.received).toEqual([])
+  })
+})
+
 describe('voucher list and approval', () => {
   it('lists vouchers with their status', async () => {
     const user = await openPage('/vouchers', api.handlers, ROLES.VOUCHER_CLERK)

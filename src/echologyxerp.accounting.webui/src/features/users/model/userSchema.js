@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { optionalEmail, requiredId, requiredText } from '@/shared/lib/schema'
 
-export const USER_LIMITS = { userName: 100, displayName: 200, email: 200, passwordMin: 6, password: 200 }
+export const USER_LIMITS = { userName: 100, displayName: 200, email: 200, passwordMin: 8, password: 200 }
 
 // Passwords are not trimmed: spaces are part of them.
 const newPassword = z

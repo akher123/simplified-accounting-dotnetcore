@@ -52,6 +52,18 @@ namespace EchoLogyxErp.Accounting.Service.Services
         public async Task<bool> UpdateUserAsync(AppUser user, string plainPassword, bool changePassword, CancellationToken cancellationToken = default)
         {
             ValidateUserForSave(user, isUpdate: true);
+
+            // Only an administrator can change users, and never themselves this way,
+            // so one active administrator always remains.
+            if (user.UserId == user.UpdatedBy)
+            {
+                var current = await _userRepository.GetUserByIdAsync(user.UserId, cancellationToken);
+                if (!user.IsActive || user.RoleId != current?.RoleId)
+                {
+                    throw new ArgumentException("You cannot disable your own account or change your own role.");
+                }
+            }
+
             if (changePassword)
             {
                 if (string.IsNullOrWhiteSpace(plainPassword))

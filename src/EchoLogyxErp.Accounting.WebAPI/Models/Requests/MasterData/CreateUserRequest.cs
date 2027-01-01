@@ -18,7 +18,7 @@ public class CreateUserRequest
     public string? Email { get; set; }
 
     [Required(ErrorMessage = "password is required.")]
-    [StringLength(200, MinimumLength = 6)]
+    [StringLength(200, MinimumLength = 8)]
     public string Password { get; set; } = string.Empty;
 
     [Range(1, long.MaxValue, ErrorMessage = "roleId is required.")]

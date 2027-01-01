@@ -72,7 +72,7 @@ describe('users', () => {
     await fill(user, 'Display name', 'Maker')
     await user.selectOptions(field('Company'), 'EchoLogyx')
     await user.selectOptions(field('Role'), 'Clerk')
-    await fill(user, 'Password', 'secret1')
+    await fill(user, 'Password', 'secret12')
     await pressInDialog(user, 'Save user')
 
     await dialogToClose()
@@ -86,7 +86,7 @@ describe('users', () => {
           companyId: 1,
           roleId: 4,
           isActive: true,
-          password: 'secret1',
+          password: 'secret12',
         },
       },
     ])
@@ -115,15 +115,15 @@ describe('users', () => {
     await user.type(dialog().querySelector('[type=password]'), '123')
     await pressInDialog(user, 'Save user')
 
-    expect(await within(dialog()).findByText('Use at least 6 characters.')).toBeInTheDocument()
+    expect(await within(dialog()).findByText('Use at least 8 characters.')).toBeInTheDocument()
     expect(within(dialog()).getByText('Display name is required.')).toBeInTheDocument()
     expect(received).toEqual([])
 
     await fill(user, 'Display name', 'Voucher Clerk')
-    await user.type(dialog().querySelector('[type=password]'), '456')
+    await user.type(dialog().querySelector('[type=password]'), '45678')
     await pressInDialog(user, 'Save user')
 
     await dialogToClose()
-    expect(received).toMatchObject([{ body: { changePassword: true, password: '123456' } }])
+    expect(received).toMatchObject([{ body: { changePassword: true, password: '12345678' } }])
   })
 })

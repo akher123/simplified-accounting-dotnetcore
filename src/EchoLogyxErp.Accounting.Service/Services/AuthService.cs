@@ -5,6 +5,8 @@ namespace EchoLogyxErp.Accounting.Service.Services;
 public interface IAuthService
 {
     Task<AuthResult> TryLoginAsync(string userName, string password, CancellationToken cancellationToken = default);
+
+    Task ChangePasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default);
 }
 
 public class AuthResult
@@ -23,6 +25,29 @@ public class AuthService : IAuthService
     public AuthService(IUserRepository userRepository)
     {
         this.userRepository = userRepository;
+    }
+
+    public async Task ChangePasswordAsync(long userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(currentPassword))
+        {
+            throw new ArgumentException("Current password is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(newPassword) || newPassword.Length is < 8 or > 200)
+        {
+            throw new ArgumentException("The new password must have 8 to 200 characters.");
+        }
+
+        // Only the lookup by name returns the password hash.
+        var user = await userRepository.GetUserByIdAsync(userId, cancellationToken);
+        var login = user == null ? null : await userRepository.GetUserByUserNameAsync(user.UserName, cancellationToken);
+        if (login == null || !PasswordHasher.Verify(currentPassword, login.PasswordHash))
+        {
+            throw new ArgumentException("The current password is wrong.");
+        }
+
+        await userRepository.UpdatePasswordAsync(userId, PasswordHasher.Hash(newPassword), cancellationToken);
     }
 
     public async Task<AuthResult> TryLoginAsync(

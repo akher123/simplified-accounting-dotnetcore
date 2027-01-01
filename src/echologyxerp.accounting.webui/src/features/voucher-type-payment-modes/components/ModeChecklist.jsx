@@ -8,7 +8,7 @@ import { useSaveMappedModes } from '../model/useMappings'
  * The checkboxes of one voucher type. `initialIds` is only read once, so give it a `key`
  * that changes with the voucher type.
  */
-export default function ModeChecklist({ voucherTypeId, modes, initialIds }) {
+export default function ModeChecklist({ voucherTypeId, modes, initialIds, readOnly = false }) {
   const toast = useToast()
   const { mutate, isPending, error } = useSaveMappedModes()
   const [selected, setSelected] = useState(() => new Set(initialIds))
@@ -34,7 +34,7 @@ export default function ModeChecklist({ voucherTypeId, modes, initialIds }) {
   return (
     <Form onSubmit={save}>
       {error && <ErrorAlert messages={['Mappings could not be saved.', ...error.messages]} />}
-      <fieldset disabled={isPending}>
+      <fieldset disabled={isPending || readOnly}>
         <legend className="fs-6">Payment modes</legend>
         <Row className="g-2 mb-3">
           {modes.map((mode) => (
@@ -48,10 +48,12 @@ export default function ModeChecklist({ voucherTypeId, modes, initialIds }) {
             </Col>
           ))}
         </Row>
-        <Button type="submit">
-          {isPending && <Spinner size="sm" className="me-2" aria-hidden="true" />}
-          Save mappings
-        </Button>
+        {!readOnly && (
+          <Button type="submit">
+            {isPending && <Spinner size="sm" className="me-2" aria-hidden="true" />}
+            Save mappings
+          </Button>
+        )}
       </fieldset>
     </Form>
   )

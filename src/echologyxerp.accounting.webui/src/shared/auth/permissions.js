@@ -12,10 +12,16 @@ export const ROLES = Object.freeze({
 export const PERMISSIONS = Object.freeze({
   users: [ROLES.SYSTEM_ADMIN],
   costCenters: [ROLES.SYSTEM_ADMIN],
+  // These two cover changes only: every signed-in user may open the lists.
+  masterSetup: [ROLES.SYSTEM_ADMIN],
+  materialReceive: [ROLES.BILL_PREPARER, ROLES.SYSTEM_ADMIN],
+  voucherEntry: [ROLES.VOUCHER_CLERK, ROLES.ACCOUNT_MANAGER, ROLES.SYSTEM_ADMIN],
+  // Adding, changing or removing the payment of a bill on a voucher.
+  billPayment: [ROLES.ACCOUNT_MANAGER, ROLES.SYSTEM_ADMIN],
   supplierBills: [ROLES.BILL_PREPARER, ROLES.SYSTEM_ADMIN],
   billVerification: [ROLES.ACCOUNTANT_EXECUTIVE, ROLES.SYSTEM_ADMIN],
-  // The system administrator is deliberately left out.
-  voucherApproval: [ROLES.ACCOUNTANT_SENIOR],
+  // Nobody approves their own entry; the database refuses it.
+  voucherApproval: [ROLES.ACCOUNTANT_SENIOR, ROLES.SYSTEM_ADMIN],
 })
 
 /**

@@ -12,7 +12,7 @@ const API = '*/api/accounting/currencies'
 async function openPage(rows) {
   const api = createCurrencyApi(rows)
   server.use(...api.handlers)
-  signInAs(ROLES.VOUCHER_CLERK)
+  signInAs(ROLES.SYSTEM_ADMIN)
   renderApp('/currencies')
   await screen.findByRole('table')
 

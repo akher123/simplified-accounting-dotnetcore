@@ -12,7 +12,7 @@ import { createMrrApi, items } from './fakeMrrApi'
 const API = '/api/accounting/material-receives'
 
 function visit(path) {
-  signInAs(ROLES.CLERK)
+  signInAs(ROLES.BILL_PREPARER)
   const app = renderApp(path)
 
   return { user: userEvent.setup(), router: app.router }

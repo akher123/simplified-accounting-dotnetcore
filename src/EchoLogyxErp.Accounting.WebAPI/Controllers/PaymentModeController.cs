@@ -28,6 +28,7 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         return Ok(new ResponseMessage<PaymentMode> { Result = mode });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-payment-mode")]
     public async Task<ActionResult<ResponseMessage<long>>> CreatePaymentModeAsync([FromBody] PaymentModeSaveRequest request,CancellationToken cancellationToken)
     {
@@ -41,6 +42,7 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-payment-mode/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdatePaymentModeAsync(long id,[FromBody] PaymentModeSaveRequest request,CancellationToken cancellationToken)
     {
@@ -61,6 +63,7 @@ public class PaymentModeController : BaseApiController<PaymentModeController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-payment-mode/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeletePaymentModeAsync(long id, CancellationToken cancellationToken)
     {

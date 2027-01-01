@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { Button, Card, Spinner } from 'react-bootstrap'
+import { Alert, Button, Card, Spinner } from 'react-bootstrap'
 import { Link, useLocation, useParams } from 'react-router'
 import { useCostCenters } from '@/features/cost-centers'
 import { useCurrencies } from '@/features/currencies'
@@ -16,8 +16,8 @@ import VoucherDocument from '../components/VoucherDocument'
 import VoucherEditor from '../components/VoucherEditor'
 import VoucherProgress from '../components/VoucherProgress'
 import { draftName, draftPath, readDraft, removeDraft } from '../model/draftStore'
-import { useOpenDraft } from '../model/useVouchers'
-import { VOUCHER_STATUS } from '../model/voucherRules'
+import { useOpenDraft, useVoucherLines } from '../model/useVouchers'
+import { paysBill, VOUCHER_STATUS } from '../model/voucherRules'
 import './vouchers.css'
 
 const Loading = () => (
@@ -101,8 +101,11 @@ function Entry({ voucherId, voucher, visit, listPath }) {
   )
 }
 
-/** Drops the draft of a voucher that was approved while its changes were still unsaved. */
-function Approved({ voucher }) {
+/**
+ * A voucher this user cannot change. Drops unsaved changes to it, left from before it was approved
+ * or began to pay a bill.
+ */
+function ReadOnly({ voucher }) {
   const { user } = useAuth()
 
   useEffect(() => {
@@ -112,7 +115,33 @@ function Approved({ voucher }) {
   return <VoucherDocument voucher={voucher} />
 }
 
+/** The form, unless the voucher pays a bill: that takes the right to pay bills. */
+function UnlessItPays({ voucher, children }) {
+  const lines = useVoucherLines(voucher.voucherId)
+  const types = useVoucherTypes()
+
+  const failed = [lines, types].find((query) => query.error && !query.data)
+  if (failed) return <Failure query={failed} />
+  // Lines kept from an earlier visit are not trusted: a payment may have been added since.
+  if (!lines.isFetchedAfterMount || !types.data) return <Loading />
+
+  const type = types.data.find((each) => each.voucherTypeId === voucher.voucherTypeId)
+  if (!paysBill(voucher, lines.data, type?.typeCode)) return children
+
+  return (
+    <>
+      <Alert variant="info" role="status">
+        This voucher pays a bill, so only an account manager or administrator can change it.
+      </Alert>
+      <ReadOnly voucher={voucher} />
+    </>
+  )
+}
+
 function Screen({ voucherId, visit, listPath }) {
+  const { can } = useAuth()
+  const canEnter = can('voucherEntry')
+  const canPay = can('billPayment')
   const isValid = Number.isInteger(voucherId) && voucherId >= 0
   // Read once per visit: saving or deleting must not swap the screen under the user.
   const saved = useQuery({
@@ -135,9 +164,17 @@ function Screen({ voucherId, visit, listPath }) {
     if (!isValid || saved.data === null) return <ErrorAlert messages={['Voucher not found.']} />
     if (voucherId > 0 && saved.error && !saved.data) return <Failure query={saved} />
     if (voucherId > 0 && !voucher) return <Loading />
-    if (isApproved) return <Approved voucher={voucher} />
+    // A new voucher is reached by those who can enter one only; see the routes.
+    if (isApproved || voucher?.isFromSupplierBill || (voucher && !canEnter)) return <ReadOnly voucher={voucher} />
 
-    return <Entry voucherId={voucherId} voucher={voucher} visit={visit} listPath={listPath} />
+    const entry = <Entry voucherId={voucherId} voucher={voucher} visit={visit} listPath={listPath} />
+    return voucher && !canPay ? <UnlessItPays voucher={voucher}>{entry}</UnlessItPays> : entry
+  }
+
+  const readOnlyReason = () => {
+    if (isApproved) return 'Approved vouchers cannot be edited.'
+    if (voucher?.isFromSupplierBill) return 'This voucher comes from a supplier bill, so it cannot be edited or deleted.'
+    return canEnter ? undefined : 'Your role can view vouchers but not change them.'
   }
 
   return (
@@ -148,7 +185,7 @@ function Screen({ voucherId, visit, listPath }) {
       <PageHeader
         kicker="Accounting vouchers"
         title={title()}
-        lead={isApproved ? 'Approved vouchers cannot be edited.' : undefined}
+        lead={readOnlyReason()}
         actions={<StatusBadge status={voucher?.voucherStatus} />}
       />
       {renderBody()}

@@ -47,9 +47,14 @@ const pages = {
   'payment-register': page(reports, 'PaymentRegisterPage'),
 }
 
-// Screens that open from a list. `permission` is that of the menu entry they belong to.
+// Screens that open from a list. `permission` is what it takes to use the screen.
 const documentScreens = [
-  { paths: ['/material-receives/new', '/material-receives/:id'], title: 'Material receive', Page: MaterialReceiveEditorPage },
+  {
+    paths: ['/material-receives/new', '/material-receives/:id'],
+    title: 'Material receive',
+    permission: 'materialReceive',
+    Page: MaterialReceiveEditorPage,
+  },
   {
     paths: ['/supplier-bills/new', '/supplier-bills/:id'],
     title: 'Supplier bill',
@@ -57,7 +62,9 @@ const documentScreens = [
     Page: SupplierBillEditorPage,
   },
   { paths: ['/bill-verification/:id'], title: 'Bill verification', permission: 'billVerification', Page: BillReviewPage },
-  { paths: ['/vouchers/new', '/vouchers/:id'], title: 'Voucher', Page: VoucherEditorPage },
+  { paths: ['/vouchers/new'], title: 'Voucher', permission: 'voucherEntry', Page: VoucherEditorPage },
+  // Open to everyone: the page only shows the voucher to those who cannot change it.
+  { paths: ['/vouchers/:id'], title: 'Voucher', Page: VoucherEditorPage },
   { paths: ['/voucher-approval/:id'], title: 'Voucher review', permission: 'voucherApproval', Page: VoucherReviewPage },
 ]
 

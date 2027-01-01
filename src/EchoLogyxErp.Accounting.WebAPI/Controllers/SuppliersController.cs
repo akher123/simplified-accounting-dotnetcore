@@ -28,6 +28,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
         return Ok(new ResponseMessage<Supplier> { Result = supplier });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-supplier")]
     public async Task<ActionResult<ResponseMessage<int>>> CreateSupplierAsync([FromBody] SupplierSaveRequest request,CancellationToken cancellationToken)
     {
@@ -36,6 +37,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
         return Ok(new ResponseMessage<int> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-supplier/{id:int}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateSupplierAsync(int id,[FromBody] SupplierSaveRequest request,CancellationToken cancellationToken)
     {
@@ -51,6 +53,7 @@ public class SuppliersController : BaseApiController<SuppliersController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-supplier/{id:int}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteSupplierAsync(int id, CancellationToken cancellationToken)
     {

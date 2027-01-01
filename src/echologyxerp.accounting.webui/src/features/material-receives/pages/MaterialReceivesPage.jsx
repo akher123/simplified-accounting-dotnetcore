@@ -94,6 +94,8 @@ function DraftBanner() {
 export default function MaterialReceivesPage() {
   useDocumentTitle('Material receive')
 
+  // Opening a receive starts an edit of it, so others get the list only.
+  const canEdit = useAuth().can('materialReceive')
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const page = Math.max(1, Number(searchParams.get('page')) || 1)
@@ -120,11 +122,14 @@ export default function MaterialReceivesPage() {
     {
       key: 'mrrNo',
       header: 'MRR',
-      render: (receive) => (
-        <Link className="fw-semibold erp-num" to={String(receive.materialReceiveId)} state={linkState}>
-          {receive.mrrNo}
-        </Link>
-      ),
+      render: (receive) =>
+        canEdit ? (
+          <Link className="fw-semibold erp-num" to={String(receive.materialReceiveId)} state={linkState}>
+            {receive.mrrNo}
+          </Link>
+        ) : (
+          <span className="fw-semibold erp-num">{receive.mrrNo}</span>
+        ),
     },
     { key: 'receiveNo', header: 'Receive no' },
     { key: 'poNo', header: 'PO' },
@@ -141,7 +146,7 @@ export default function MaterialReceivesPage() {
       className: 'text-end erp-num',
       render: (receive) => formatAmount(receive.lineTotal),
     },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-end',
@@ -156,7 +161,7 @@ export default function MaterialReceivesPage() {
         </Link>
       ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <div className="erp-doc">
@@ -165,13 +170,15 @@ export default function MaterialReceivesPage() {
         title="Material receive"
         lead="Goods received into store against purchase orders."
         actions={
-          <Link to="new" state={linkState} className="btn btn-primary">
-            New MRR
-          </Link>
+          canEdit && (
+            <Link to="new" state={linkState} className="btn btn-primary">
+              New MRR
+            </Link>
+          )
         }
       />
 
-      <DraftBanner />
+      {canEdit && <DraftBanner />}
 
       <Card className="erp-card mb-3">
         <Card.Body>

@@ -144,11 +144,18 @@ export const toLineRequest = ({ lineId, type, postNo, bill, values }) => ({
   ...values,
   voucherTempLineId: lineId,
   voucherTypeId: type.voucherTypeId,
-  voucherTypeCode: type.typeCode,
   billReferenceNo: bill?.billReferenceNo || (isBillVoucher(type.typeCode) ? postNo : ''),
   billDetailNo: bill?.billDetailNo ?? '',
   billKey: bill?.billKey ?? '',
 })
+
+/**
+ * Whether a saved voucher pays a bill. As in the API: outside a bill voucher, a line pays a bill when
+ * it carries the reference of another voucher.
+ */
+export const paysBill = (voucher, lines, typeCode) =>
+  !isBillVoucher(typeCode) &&
+  lines.some((line) => line.billReferenceNo && line.billReferenceNo !== voucher.postNo)
 
 /** Amounts have 2 decimals; rounding keeps floating point noise out. */
 export const round = (value) => Math.round(value * 100) / 100

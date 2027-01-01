@@ -209,9 +209,17 @@ describe('ChartOfAccountsPage', () => {
     expect(await within(screen.getByRole('dialog')).findByText(reason)).toBeInTheDocument()
   })
 
-  it('is open to every signed-in role, as the old page was', async () => {
-    renderPage(createChartApi().handlers, ROLES.CLERK)
+  it('lets other roles look at an account but not change it', async () => {
+    const user = renderPage(createChartApi().handlers, ROLES.VOUCHER_CLERK)
+    await screen.findByRole('button', { name: 'Assets' })
 
-    expect(await screen.findByRole('button', { name: 'Assets' })).toBeInTheDocument()
+    await user.click(node('Current Assets'))
+
+    expect(screen.getByRole('textbox', { name: 'Code' })).toHaveValue('02')
+    expect(nameBox()).toHaveAttribute('readonly')
+    expect(noNode(/^Add /)).toBeNull()
+    expect(noNode('Update')).toBeNull()
+    expect(noNode('Delete GL')).toBeNull()
+    expect(screen.queryByText(/Nothing can be added or changed/)).not.toBeInTheDocument()
   })
 })

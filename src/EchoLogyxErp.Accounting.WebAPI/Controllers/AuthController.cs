@@ -2,11 +2,12 @@
 using EchoLogyxErp.Accounting.WebAPI.Models.Requests.Auth;
 using EchoLogyxErp.Accounting.WebAPI.Models.Responses;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.RateLimiting;
+using EchoLogyxErp.Accounting.Shared.Constent;
 
 namespace EchoLogyxErp.Accounting.WebAPI.Controllers;
 
 [Route(EchologyxRoutePrefix.Auth)]
-[AllowAnonymous]
 public class AuthController : ControllerBase
 {
     private readonly IAuthService authService;
@@ -20,6 +21,18 @@ public class AuthController : ControllerBase
         jwtSettings = jwtOptions.Value;
     }
 
+    [Authorize]
+    [EnableRateLimiting("password")]
+    [HttpPost("change-password")]
+    public async Task<ActionResult<ResponseMessage<bool>>> ChangePasswordAsync([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        long userId = long.Parse(User.FindFirst(ApplicationConstants.UserID)!.Value);
+        await authService.ChangePasswordAsync(userId, request.CurrentPassword, request.NewPassword, cancellationToken);
+        return Ok(new ResponseMessage<bool> { Result = true });
+    }
+
+    [AllowAnonymous]
+    [EnableRateLimiting("password")]
     [HttpPost("login")]
     public async Task<ActionResult<ResponseMessage<LoginResponse>>> LoginAsync([FromBody] LoginRequest request,CancellationToken cancellationToken = default)
     {

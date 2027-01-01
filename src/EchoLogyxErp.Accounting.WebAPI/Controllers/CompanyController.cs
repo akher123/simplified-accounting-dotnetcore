@@ -43,6 +43,7 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<Company> { Result = company });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-company")]
     public async Task<ActionResult<ResponseMessage<long>>> CreateAsync( [FromBody] CompanySaveRequest request,CancellationToken cancellationToken)
     {
@@ -53,6 +54,7 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-company/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCompanyAsync(long id,[FromBody] CompanySaveRequest request,CancellationToken cancellationToken)
     {
@@ -69,6 +71,7 @@ public class CompanyController : BaseApiController<CompanyController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-company/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCompanyAsync(long id, CancellationToken cancellationToken)
     {

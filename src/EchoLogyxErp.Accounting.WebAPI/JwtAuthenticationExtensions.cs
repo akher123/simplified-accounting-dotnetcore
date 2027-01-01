@@ -47,6 +47,7 @@ public static class JwtAuthenticationExtensions
         }
 
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<ISessionValidator, SessionValidator>();
 
         services
             .AddAuthentication(options =>
@@ -56,6 +57,17 @@ public static class JwtAuthenticationExtensions
             })
             .AddJwtBearer(options =>
             {
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var sessions = context.HttpContext.RequestServices.GetRequiredService<ISessionValidator>();
+                        if (!await sessions.IsCurrentAsync(context.Principal!, context.HttpContext.RequestAborted))
+                        {
+                            context.Fail("The user was disabled or changed after signing in.");
+                        }
+                    },
+                };
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,

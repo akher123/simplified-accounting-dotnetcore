@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from 'react'
 import { Button, Col, Form, InputGroup, Row, Spinner } from 'react-bootstrap'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { AccountSelect } from '@/features/chart-of-accounts'
+import { useAuth } from '@/shared/auth'
 import ErrorAlert from '@/shared/components/ErrorAlert'
 import FormField from '@/shared/components/FormField'
 import { formatAmount, parseAmount } from '@/shared/lib/money'
@@ -91,8 +92,9 @@ export default function LineEntry({
     name: ['accountId', 'debitAmount', 'creditAmount', 'exchangeRate', 'description'],
   })
 
+  const isPayer = useAuth().can('billPayment')
   const isBill = isBillVoucher(type?.typeCode)
-  const canPay = Boolean(type) && !isBill
+  const canPay = isPayer && Boolean(type) && !isBill
   const pending = usePendingBills(Number(accountId), canPay)
 
   // The bills as this line sees them: what the other lines of the voucher pay is taken off.
@@ -144,7 +146,7 @@ export default function LineEntry({
     if (!type) return setMessage('Select a voucher type before adding lines.')
     setMessage(null)
 
-    onSave(values, isBill ? null : bill, () => {
+    onSave(values, canPay ? bill : null, () => {
       const { costCenterId, currencyId, exchangeRate } = getValues()
       reset({ ...toValues(null, costCenters, currencies), costCenterId, currencyId, exchangeRate })
       setBill(null)
@@ -239,7 +241,7 @@ export default function LineEntry({
                   autoComplete="off"
                   maxLength={VOUCHER_LIMITS.billNo}
                   readOnly={!isBill}
-                  placeholder={isBill ? '' : 'From Select bill'}
+                  placeholder={isPayer && !isBill ? 'From Select bill' : ''}
                   {...register('billNo')}
                 />
                 {canPay && (

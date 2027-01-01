@@ -31,6 +31,7 @@ public class CurrencyController : BaseApiController<CurrencyController>
         return Ok(new ResponseMessage<Currency> { Result = currency });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPost("create-currency")]
     public async Task<ActionResult<ResponseMessage<long>>> CreateCurrencyAsync([FromBody] CurrencySaveRequest request,CancellationToken cancellationToken)
     {
@@ -45,6 +46,7 @@ public class CurrencyController : BaseApiController<CurrencyController>
         return Ok(new ResponseMessage<long> { Result = id });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("update-currency/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> UpdateCurrencyAsync(long id,[FromBody] CurrencySaveRequest request,CancellationToken cancellationToken)
     {
@@ -65,6 +67,7 @@ public class CurrencyController : BaseApiController<CurrencyController>
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete-currency/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteCurrencyAsync(long id, CancellationToken cancellationToken)
     {

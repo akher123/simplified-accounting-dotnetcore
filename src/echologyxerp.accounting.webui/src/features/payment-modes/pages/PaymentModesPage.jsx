@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Card } from 'react-bootstrap'
+import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
 import DeleteDialog from '@/shared/components/DeleteDialog'
 import PageHeader from '@/shared/components/PageHeader'
@@ -12,6 +13,7 @@ import { paymentModeKeys, usePaymentModes } from '../model/usePaymentModes'
 export default function PaymentModesPage() {
   useDocumentTitle('Payment modes')
 
+  const canEdit = useAuth().can('masterSetup')
   const { data, isPending, error, refetch } = usePaymentModes()
   // null when closed; { mode: 'form' | 'delete', row } when open.
   const [dialog, setDialog] = useState(null)
@@ -22,7 +24,7 @@ export default function PaymentModesPage() {
     { key: 'modeName', header: 'Name' },
     { key: 'shortName', header: 'Short name' },
     { key: 'remarks', header: 'Remarks' },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-nowrap text-end',
@@ -34,7 +36,7 @@ export default function PaymentModesPage() {
         />
       ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <>
@@ -42,7 +44,7 @@ export default function PaymentModesPage() {
         kicker="Master setup"
         title="Payment modes"
         lead="Define how payments are made (cash, cheque, bank, etc.) per company."
-        actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add payment mode</Button>}
+        actions={canEdit && <Button onClick={() => setDialog({ mode: 'form' })}>Add payment mode</Button>}
       />
 
       <Card>

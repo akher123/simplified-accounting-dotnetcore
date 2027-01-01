@@ -21,7 +21,14 @@ import {
 } from '../api/vouchers.api'
 import { readDraft, removeDraft, writeDraft } from '../model/draftStore'
 import { useDraftLines, useNextPostNo, useVoucherLines, voucherKeys } from '../model/useVouchers'
-import { emptyHeader, hasPayMode, headerSchema, toLineRequest, toSaveRequest } from '../model/voucherRules'
+import {
+  emptyHeader,
+  hasPayMode,
+  headerSchema,
+  toLineRequest,
+  toSaveRequest,
+  VOUCHER_STATUS,
+} from '../model/voucherRules'
 import BalanceBadge from './BalanceBadge'
 import LineEntry from './LineEntry'
 import LineTable from './LineTable'
@@ -220,7 +227,8 @@ export default function VoucherEditor({
             costCenters={costCenters}
             currencies={currencies}
             draftLines={lines}
-            savedLines={savedLines.data ?? NO_LINES}
+            // The server does not count what a rejected voucher paid.
+            savedLines={voucher?.voucherStatus === VOUCHER_STATUS.rejected ? NO_LINES : (savedLines.data ?? NO_LINES)}
             suggested={balance}
             isSaving={saveLine.isPending}
             onSave={addLine}

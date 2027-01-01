@@ -9,10 +9,11 @@ import { ACCOUNT_NAME_LIMIT, accountSchema } from '../model/accountSchema'
 import { useSaveAccount } from '../model/useChartOfAccounts'
 
 /**
- * Adds under or renames the selected account, and asks for its deletion. Mount it with a `key`
- * per account, so that typed text and errors do not carry over to the next one.
+ * Adds under or renames the selected account, and asks for its deletion; with `readOnly` it only
+ * shows the account. Mount it with a `key` per account, so that typed text and errors do not carry
+ * over to the next one.
  */
-export default function AccountEntryForm({ node, onAdded, onDone, onDelete }) {
+export default function AccountEntryForm({ node, readOnly = false, onAdded, onDone, onDelete }) {
   const toast = useToast()
   const save = useSaveAccount()
   const {
@@ -21,7 +22,8 @@ export default function AccountEntryForm({ node, onAdded, onDone, onDelete }) {
     formState: { errors },
   } = useForm({ resolver: zodResolver(accountSchema), defaultValues: { name: node?.name ?? '' } })
 
-  const actions = node ? actionsFor(node) : { add: [], update: false, remove: false }
+  const actions = node && !readOnly ? actionsFor(node) : { add: [], update: false, remove: false }
+  const canType = actions.add.length > 0 || actions.update
 
   const submit = (childControlCode, isNew) =>
     handleSubmit(({ name }) =>
@@ -52,7 +54,7 @@ export default function AccountEntryForm({ node, onAdded, onDone, onDelete }) {
       {node && (
         <p className="text-body-secondary small">
           Level: <strong>{LEVEL_NAMES[node.controlCode]}</strong>
-          {actions.add.length === 0 && !actions.update && '. Nothing can be added or changed at this level.'}
+          {!readOnly && !canType && '. Nothing can be added or changed at this level.'}
         </p>
       )}
 
@@ -61,8 +63,9 @@ export default function AccountEntryForm({ node, onAdded, onDone, onDelete }) {
       <FormField
         label="Name"
         groupClassName="mb-3"
-        required={Boolean(node)}
-        disabled={!node || (actions.add.length === 0 && !actions.update)}
+        required={Boolean(node) && !readOnly}
+        readOnly={readOnly}
+        disabled={!readOnly && (!node || !canType)}
         maxLength={ACCOUNT_NAME_LIMIT}
         autoComplete="off"
         hint={actions.add.length > 0 ? 'To add an account, type its name and choose Add.' : undefined}

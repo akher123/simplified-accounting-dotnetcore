@@ -9,10 +9,6 @@ public class SaveVoucherTempLineRequest
     [Range(1, long.MaxValue, ErrorMessage = "voucherTypeId is required.")]
     public long VoucherTypeId { get; set; }
 
-    [Required(ErrorMessage = "voucherTypeCode is required.")]
-    [StringLength(10)]
-    public string VoucherTypeCode { get; set; } = string.Empty;
-
     [Range(1, long.MaxValue, ErrorMessage = "accountId is required.")]
     public long AccountId { get; set; }
 

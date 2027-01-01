@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Badge, Button, Card, Form } from 'react-bootstrap'
+import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
 import DeleteDialog from '@/shared/components/DeleteDialog'
 import PageHeader from '@/shared/components/PageHeader'
@@ -12,6 +13,7 @@ import { supplierKeys, useSuppliers } from '../model/useSuppliers'
 export default function SuppliersPage() {
   useDocumentTitle('Suppliers')
 
+  const canEdit = useAuth().can('masterSetup')
   const [includeInactive, setIncludeInactive] = useState(false)
   const { data, isPending, error, refetch } = useSuppliers({ includeInactive })
   const [dialog, setDialog] = useState(null)
@@ -36,7 +38,7 @@ export default function SuppliersPage() {
     { key: 'phone', header: 'Phone' },
     { key: 'email', header: 'Email' },
     { key: 'city', header: 'City' },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-nowrap text-end',
@@ -50,7 +52,7 @@ export default function SuppliersPage() {
           />
         ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <>
@@ -58,7 +60,7 @@ export default function SuppliersPage() {
         kicker="Master setup"
         title="Suppliers"
         lead="Manage vendor contacts and locations used in purchasing."
-        actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add supplier</Button>}
+        actions={canEdit && <Button onClick={() => setDialog({ mode: 'form' })}>Add supplier</Button>}
       />
 
       <Card>

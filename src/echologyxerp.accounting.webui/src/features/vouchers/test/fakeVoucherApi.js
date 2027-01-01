@@ -74,9 +74,17 @@ export const pendingBill = {
 /**
  * The voucher endpoints and the lists the screens need, with draft lines kept in memory.
  * `received` records the writes. Vouchers 1 (Submitted), 2 (Rejected) and 3 (Approved) exist.
+ * With `paysBill`, their first line pays the pending bill.
  */
-export function createVoucherApi() {
-  const lines = () => [storedLine(1, 16, 500, 0), storedLine(2, 11, 0, 500)]
+export function createVoucherApi({ paysBill = false } = {}) {
+  const payment = paysBill
+    ? {
+        billReferenceNo: pendingBill.billReferenceNo,
+        billDetailNo: pendingBill.billDetailNo,
+        billKey: pendingBill.billKey,
+      }
+    : {}
+  const lines = () => [storedLine(1, 16, 500, 0, payment), storedLine(2, 11, 0, 500)]
   let vouchers = [
     voucher(1, 'Submitted'),
     voucher(2, 'Rejected', { rejectionReason: 'Wrong account.' }),

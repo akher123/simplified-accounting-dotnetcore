@@ -14,7 +14,8 @@ import { currencyKeys, useCurrencies } from '../model/useCurrencies'
 export default function CurrenciesPage() {
   useDocumentTitle('Currencies')
 
-  const { user } = useAuth()
+  const { user, can } = useAuth()
+  const canEdit = can('masterSetup')
   const { data, isPending, error, refetch } = useCurrencies()
   // null when closed; { mode: 'form' | 'delete', currency } when open.
   const [dialog, setDialog] = useState(null)
@@ -30,7 +31,7 @@ export default function CurrenciesPage() {
       render: (currency) => formatAmount(currency.exchangeRate, 6),
     },
     { key: 'remarks', header: 'Remarks' },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-nowrap text-end',
@@ -42,7 +43,7 @@ export default function CurrenciesPage() {
         />
       ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <>
@@ -50,7 +51,7 @@ export default function CurrenciesPage() {
         kicker="Master setup"
         title="Currencies"
         lead={`Currency codes and exchange rates for ${user.companyName ?? 'your company'}.`}
-        actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add currency</Button>}
+        actions={canEdit && <Button onClick={() => setDialog({ mode: 'form' })}>Add currency</Button>}
       />
 
       <Card>

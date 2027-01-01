@@ -33,6 +33,7 @@ public class VoucherTypePaymentModesController : BaseApiController<VoucherTypePa
         });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpPut("set-mapped-modes")]
     public async Task<ActionResult<ResponseMessage<bool>>> SetMappedModes([FromBody] SetMappedPaymentModesRequest request, CancellationToken cancellationToken)
     {
@@ -50,6 +51,7 @@ public class VoucherTypePaymentModesController : BaseApiController<VoucherTypePa
         return Ok(new ResponseMessage<bool> { Result = true });
     }
 
+    [Authorize(Roles = RoleGroups.Administrators)]
     [HttpDelete("delete/{id:long}")]
     public async Task<ActionResult<ResponseMessage<bool>>> DeleteMapping(long id, CancellationToken cancellationToken)
     {

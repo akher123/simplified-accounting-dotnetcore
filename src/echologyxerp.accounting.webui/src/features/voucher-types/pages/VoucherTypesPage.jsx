@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Card } from 'react-bootstrap'
+import { useAuth } from '@/shared/auth'
 import DataTable from '@/shared/components/DataTable'
 import DeleteDialog from '@/shared/components/DeleteDialog'
 import PageHeader from '@/shared/components/PageHeader'
@@ -12,6 +13,7 @@ import { useVoucherTypes, voucherTypeKeys } from '../model/useVoucherTypes'
 export default function VoucherTypesPage() {
   useDocumentTitle('Voucher types')
 
+  const canEdit = useAuth().can('masterSetup')
   const { data, isPending, error, refetch } = useVoucherTypes()
   const [dialog, setDialog] = useState(null)
   const closeDialog = () => setDialog(null)
@@ -20,7 +22,7 @@ export default function VoucherTypesPage() {
     { key: 'typeCode', header: 'Code' },
     { key: 'typeName', header: 'Name' },
     { key: 'remarks', header: 'Remarks' },
-    {
+    canEdit && {
       key: 'actions',
       header: 'Actions',
       className: 'text-nowrap text-end',
@@ -32,7 +34,7 @@ export default function VoucherTypesPage() {
         />
       ),
     },
-  ]
+  ].filter(Boolean)
 
   return (
     <>
@@ -40,7 +42,7 @@ export default function VoucherTypesPage() {
         kicker="Master setup"
         title="Voucher types"
         lead="Define voucher categories used in accounting entries."
-        actions={<Button onClick={() => setDialog({ mode: 'form' })}>Add voucher type</Button>}
+        actions={canEdit && <Button onClick={() => setDialog({ mode: 'form' })}>Add voucher type</Button>}
       />
 
       <Card>

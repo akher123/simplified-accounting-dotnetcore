@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button, Card, Col, Form, Row, Spinner } from 'react-bootstrap'
+import { useAuth } from '@/shared/auth'
 import DeleteDialog from '@/shared/components/DeleteDialog'
 import ErrorAlert from '@/shared/components/ErrorAlert'
 import PageHeader from '@/shared/components/PageHeader'
@@ -13,6 +14,7 @@ import { chartKeys, useAccountTree } from '../model/useChartOfAccounts'
 export default function ChartOfAccountsPage() {
   useDocumentTitle('Chart of accounts')
 
+  const canEdit = useAuth().can('masterSetup')
   const { data: tree = [], isPending, error, refetch } = useAccountTree()
   const [selectedKey, setSelectedKey] = useState(null)
   const [searchText, setSearchText] = useState('')
@@ -117,12 +119,13 @@ export default function ChartOfAccountsPage() {
         <Col lg={5}>
           <Card>
             <Card.Header as="h2" className="h6 mb-0">
-              Account entry
+              {canEdit ? 'Account entry' : 'Account details'}
             </Card.Header>
             <Card.Body>
               <AccountEntryForm
                 key={selected ? nodeKey(selected) : 'none'}
                 node={selected}
+                readOnly={!canEdit}
                 onAdded={openSelectedPath}
                 onDone={() => setSelectedKey(null)}
                 onDelete={setNodeToDelete}

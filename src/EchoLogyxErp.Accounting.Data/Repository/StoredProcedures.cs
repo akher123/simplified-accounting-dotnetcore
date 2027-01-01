@@ -86,6 +86,7 @@ namespace EchoLogyxErp.Accounting.Data.Repository
         public const string CreateUser = "[accounting].CreateUser";
         public const string UpdateUser = "[accounting].UpdateUser";
         public const string UpdateUserLastLogin = "[accounting].UpdateUserLastLogin";
+        public const string UpdateUserPassword = "[accounting].UpdateUserPassword";
     }
 
     internal static class VoucherStoredProcedures
